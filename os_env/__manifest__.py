@@ -25,6 +25,8 @@ This module allows to define OS environment variables and their uses in Odoo rec
         'views/os_env.form.xml',
         'views/os_env.list.xml',
         'views/os_env.search.xml',
+
+        'navigation/settings_technical_parameters_os_environment.xml',
     ],
 
     'installable': True,
