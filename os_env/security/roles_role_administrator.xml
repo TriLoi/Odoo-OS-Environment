@@ -1,0 +1,16 @@
+<odoo>
+    <data>
+        <record id="os_env.security_roles_role_administrator_access_os_env" model="ir.access">
+            <field name="name">OS Environment Administrator Access</field>
+            <field name="group_id" ref="base.group_system"/>
+            <field name="model_id" ref="os_env.model_os_env_os_env"/>
+            <field name="operation">r</field>
+        </record>
+        <record id="os_env.security_roles_role_administrator_access_os_env_use" model="ir.access">
+            <field name="name">OS Environment Use Administrator Access</field>
+            <field name="group_id" ref="base.group_system"/>
+            <field name="model_id" ref="os_env.model_os_env_os_env_use"/>
+            <field name="operation">r</field>
+        </record>
+    </data>
+</odoo>

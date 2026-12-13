@@ -1,0 +1,28 @@
+{
+    'name': "OS Environment",
+
+    'summary': "Set record field values from OS environment variables.",
+
+    'description': """
+This module allows to define OS environment variables and their uses in Odoo records.
+
+    """,
+
+    'author': "Tri-Loi CAO",
+    'maintainer': "Tri-Loi CAO",
+    'website': "https://github.com/TriLoi",
+    'license': 'AGPL-3',
+
+    'category': 'Technical',
+    'version': '0.1',
+
+    'depends': ['base'],
+
+    'data': [
+        'security/roles_role_administrator.xml',
+    ],
+
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+}

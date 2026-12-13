@@ -1,0 +1,84 @@
+import os
+from odoo import _, models, fields, api
+from odoo.exceptions import ValidationError
+
+
+class os_env(models.Model):
+    _name = 'os_env.os_env'
+    _description = 'OS Environment Variables'
+    _table = 'os_env'
+    _order = 'key'
+
+    _unique_key = models.Constraint(
+        'UNIQUE(key)',
+        'Key must be unique!'
+    )
+
+    @api.depends('key')
+    def _compute_display_name(self):
+        for record in self:
+            record.display_name = record.key
+
+    key = fields.Char(
+        string="Key",
+        required=True,
+    )
+
+    is_value_secret = fields.Boolean(
+        string="Is Value Secret",
+        default=True,
+    )
+
+    displayed_value = fields.Char(
+        string="Displayed Value",
+        compute="_compute_value",
+    )
+
+    @api.depends('key', 'is_value_secret')
+    def _compute_value(self):
+        for record in self:
+            record.displayed_value = os.getenv(record.key, default='')
+            if record.is_value_secret and record.displayed_value:
+                record.displayed_value = '********'
+
+    os_env_use_ids = fields.One2many(
+        comodel_name='os_env.os_env_use',
+        inverse_name='os_env_id',
+        string="Uses",
+    )
+
+    def action_apply(self):
+        no_use_records = self.filtered_domain([('os_env_use_ids', '=', False)])
+        if no_use_records:
+            raise ValidationError(
+                _(
+                    'No use defined for OS environment variable(s) "%s".',
+                    '", "'.join(no_use_records.mapped('key')),
+                )
+            )
+        try:
+            with self.env.cr.savepoint():
+                for record in self:
+                    record.os_env_use_ids.apply()
+        except Exception as e:
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': _('Error'),
+                    'message': e.args[0],
+                    'type': 'danger',
+                    'sticky': True,
+                },
+            }
+        else:
+            return{
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': _('Success'),
+                    'message': _('Applied successfully.'),
+                    'type': 'success',
+                    'sticky': False,
+                },
+            }
