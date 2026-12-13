@@ -20,6 +20,11 @@ This module allows to define OS environment variables and their uses in Odoo rec
 
     'data': [
         'security/roles_role_administrator.xml',
+
+        'views/os_env.act.xml',
+        'views/os_env.form.xml',
+        'views/os_env.list.xml',
+        'views/os_env.search.xml',
     ],
 
     'installable': True,

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="os_env.views_os_env_search">
+            <field name="name">OS Environment Variables Search View</field>
+            <field name="model">os_env.os_env</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="key"/>
+                    <group>
+                      <filter name="public" string="Public" domain="[('is_value_secret', '=', False)]" help="Show only records with public value"/>
+                      <filter name="secret" string="Secret" domain="[('is_value_secret', '=', True)]" help="Show only records with secret value"/>
+                    </group>
+                    <group>
+                      <filter name="used" string="Used" domain="[('os_env_use_ids', '!=', False)]" help="Show only records that are linked to at least one Odoo item"/>
+                      <filter name="unused" string="Unused" domain="[('os_env_use_ids', '=', False)]" help="Show only records that are not used"/>
+                    </group>
+                    <filter name="group_key" string="Key" context="{'group_by': 'key'}"/>
+                </search>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+      <record model="ir.ui.view" id="os_env.views_os_env_form">
+          <field name="name">OS Environment Variables Form View</field>
+          <field name="model">os_env.os_env</field>
+          <field name="priority">16</field>
+          <field name="arch" type="xml">
+              <form disable_autofocus="1">
+                <header>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"
+                            invisible="not os_env_use_ids"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Not Used" bg_color="text-bg-danger" invisible="os_env_use_ids"/>
+                    <div class="oe_title">
+                        <h1><field name="key"/></h1>
+                    </div>
+                    <group>
+                      <field name="displayed_value"/>
+                      <field name="is_value_secret" groups="base.group_no_one"/>
+                    </group>
+                    <notebook>
+                        <page string="Usages">
+                          <group>
+                            <field name="os_env_use_ids" nolabel="1" context="{'hide_os_env_id': True, 'show_os_env_use_apply_button': True}"/>
+                          </group>
+                        </page>
+                    </notebook>
+                </sheet>
+              </form>
+          </field>
+      </record>
+    </data>
+</odoo>
