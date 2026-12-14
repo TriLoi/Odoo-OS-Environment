@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="os_env.views_os_env_use_search">
+            <field name="name">OS Environment Variable Use Search View</field>
+            <field name="model">os_env.os_env_use</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="os_env_id" invisible="not context.get('hide_os_env_id')"/>
+                    <field name="res_model_id"/>
+                    <field name="res_id"/>
+                    <field name="field_id"/>
+                    <filter name="group_os_env_id" string="Parents" context="{'group_by': 'os_env_id'}"/>
+                    <filter name="group_res_model_id" string="Models" context="{'group_by': 'res_model_id'}"/>
+                    <filter name="group_res_id" string="Records" context="{'group_by': 'res_id'}"/>
+                    <filter name="group_field_id" string="Fields" context="{'group_by': 'field_id'}"/>
+                </search>
+            </field>
+        </record>
+    </data>
+</odoo>

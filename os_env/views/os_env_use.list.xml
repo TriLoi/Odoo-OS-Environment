@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="os_env.views_os_env_use_list">
+            <field name="name">OS Environment Variable Use List View</field>
+            <field name="model">os_env.os_env_use</field>
+            <field name="priority">16</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="os_env_id" options="{'no_create': True}" column_invisible="not context.get('hide_os_env_id')"/>
+                    <field name="res_model_id"/>
+                    <field name="res_id"/>
+                    <field name="field_id"/>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"
+                        invisible="not context.get('show_os_env_use_apply_button', False) or not id"/>
+                </list>
+            </field>
+        </record>
+    </data>
+</odoo>
