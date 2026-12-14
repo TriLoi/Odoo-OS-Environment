@@ -5,7 +5,7 @@ from odoo.exceptions import ValidationError
 
 class os_env(models.Model):
     _name = 'os_env.os_env'
-    _description = 'OS Environment Variables'
+    _description = 'OS Environment Variable'
     _table = 'os_env'
     _order = 'key'
 

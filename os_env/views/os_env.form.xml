@@ -2,7 +2,7 @@
 <odoo>
     <data>
       <record model="ir.ui.view" id="os_env.views_os_env_form">
-          <field name="name">OS Environment Variables Form View</field>
+          <field name="name">OS Environment Variable Form View</field>
           <field name="model">os_env.os_env</field>
           <field name="priority">16</field>
           <field name="arch" type="xml">

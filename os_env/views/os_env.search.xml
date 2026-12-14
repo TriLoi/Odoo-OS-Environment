@@ -2,7 +2,7 @@
 <odoo>
     <data>
         <record model="ir.ui.view" id="os_env.views_os_env_search">
-            <field name="name">OS Environment Variables Search View</field>
+            <field name="name">OS Environment Variable Search View</field>
             <field name="model">os_env.os_env</field>
             <field name="priority">16</field>
             <field name="arch" type="xml">
@@ -16,7 +16,7 @@
                       <filter name="used" string="Used" domain="[('os_env_use_ids', '!=', False)]" help="Show only records that are linked to at least one Odoo item"/>
                       <filter name="unused" string="Unused" domain="[('os_env_use_ids', '=', False)]" help="Show only records that are not used"/>
                     </group>
-                    <filter name="group_key" string="Key" context="{'group_by': 'key'}"/>
+                    <filter name="group_key" string="Keys" context="{'group_by': 'key'}"/>
                 </search>
             </field>
         </record>

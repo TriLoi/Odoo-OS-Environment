@@ -44,7 +44,7 @@ SUPPORTED_TTYPES = tuple(ENV_VALUE_CONVERTERS)
 
 class os_env_use(models.Model):
     _name = 'os_env.os_env_use'
-    _description = 'OS Environment Use'
+    _description = 'OS Environment Variable Use'
     _table = 'os_env_use'
     _order = 'os_env_id, res_model_id, res_id, field_id'
 
