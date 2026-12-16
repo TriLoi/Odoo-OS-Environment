@@ -33,6 +33,10 @@ This module allows to define OS environment variables and their uses in Odoo rec
         'navigation/settings_technical_parameters_os_environment.xml',
     ],
 
+    'demo': [
+        'demo/os_env_odoo_version.xml',
+    ],
+
     'installable': True,
     'application': False,
     'auto_install': False,

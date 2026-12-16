@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="os_env.demo_os_env_odoo_version" model="os_env.os_env">
+            <field name="key">ODOO_VERSION</field>
+            <field name="is_value_secret">0</field>
+        </record>
+
+        <record id="os_env.demo_os_env_odoo_version_config_parameter" model="ir.config_parameter">
+            <field name="key">odoo_version</field>
+        </record>
+
+        <record id="os_env.demo_os_env_odoo_version_use" model="os_env.os_env_use">
+            <field name="os_env_id" ref="os_env.demo_os_env_odoo_version"/>
+            <field name="res_model_id" ref="base.model_ir_config_parameter"/>
+            <field name="field_id" ref="base.field_ir_config_parameter__value"/>
+            <field name="res_id" ref="os_env.demo_os_env_odoo_version_config_parameter"/>
+        </record>
+
+    </data>
+</odoo>
