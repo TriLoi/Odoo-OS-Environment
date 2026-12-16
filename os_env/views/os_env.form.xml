@@ -8,7 +8,7 @@
           <field name="arch" type="xml">
               <form disable_autofocus="1">
                 <header>
-                    <button name="action_apply" type="object" string="Apply" class="btn-primary"
+                    <button name="action_apply" type="object" string="Apply" class="btn-secondary"
                             invisible="not os_env_use_ids"/>
                 </header>
                 <sheet>
@@ -22,7 +22,14 @@
                     <notebook>
                         <page string="Usages">
                           <group>
-                            <field name="os_env_use_ids" nolabel="1" context="{'hide_os_env_id': True, 'show_os_env_use_apply_button': True}"/>
+                            <field name="os_env_use_ids" nolabel="1">
+                              <list no_open="1">
+                                  <field name="res_model_id"/>
+                                  <field name="res_id"/>
+                                  <field name="field_id"/>
+                                <button name="action_apply" type="object" string="Apply" class="btn-secondary"/>
+                              </list>
+                            </field>
                           </group>
                         </page>
                     </notebook>

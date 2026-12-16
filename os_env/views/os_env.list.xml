@@ -10,8 +10,6 @@
                     <field name="key"/>
                     <field name="displayed_value" optional="show"/>
                     <field name="is_value_secret" optional="hide"/>
-                    <button name="action_apply" type="object" string="Apply" class="btn-primary"
-                        invisible="not context.get('show_os_env_apply_button', False) or not os_env_use_ids"/>
                 </list>
             </field>
         </record>

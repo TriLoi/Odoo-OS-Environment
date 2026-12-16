@@ -7,12 +7,10 @@
             <field name="priority">16</field>
             <field name="arch" type="xml">
                 <list>
-                    <field name="os_env_id" options="{'no_create': True}" column_invisible="not context.get('hide_os_env_id')"/>
+                    <field name="os_env_id" options="{'no_create': True}"/>
                     <field name="res_model_id"/>
                     <field name="res_id"/>
                     <field name="field_id"/>
-                    <button name="action_apply" type="object" string="Apply" class="btn-primary"
-                        invisible="not context.get('show_os_env_use_apply_button', False) or not id"/>
                 </list>
             </field>
         </record>

@@ -8,7 +8,7 @@
           <field name="arch" type="xml">
               <form disable_autofocus="1">
                 <header>
-                    <button name="action_apply" type="object" string="Apply" class="btn-primary"
+                    <button name="action_apply" type="object" string="Apply" class="btn-secondary"
                             invisible="not id"/>
                 </header>
                 <sheet>
