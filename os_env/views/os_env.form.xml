@@ -18,7 +18,6 @@
                     </div>
                     <group>
                       <field name="displayed_value"/>
-                      <field name="is_value_secret" groups="base.group_no_one"/>
                     </group>
                     <notebook>
                         <page string="Usages">

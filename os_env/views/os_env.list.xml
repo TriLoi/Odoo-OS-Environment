@@ -9,7 +9,7 @@
                 <list decoration-muted="not os_env_use_ids" decoration-it="not os_env_use_ids">
                     <field name="key"/>
                     <field name="displayed_value" optional="show"/>
-                    <field name="is_value_secret" groups="base.group_no_one" optional="show"/>
+                    <field name="is_value_secret" optional="hide"/>
                     <button name="action_apply" type="object" string="Apply" class="btn-primary"
                         invisible="not context.get('show_os_env_apply_button', False) or not os_env_use_ids"/>
                 </list>
