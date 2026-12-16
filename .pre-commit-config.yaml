@@ -1,0 +1,96 @@
+default_language_version:
+  python: python3
+  node: "16.17.0"
+
+exclude: |
+  (?x)
+  /static/(src/)?lib/|
+  /static/description/index\.html$|
+  \.svg$|
+  ^.*?/migrations/|
+  ^.*?/tests/([^/]+/)?cassettes/|
+  ^.*?/tests/test_.*\.py$|
+  /test_myguichet.*\.py$|
+  (__pycache__|\.pyc$)
+
+repos:
+  # -------------------------
+  # Python cleanup (Autoflake)
+  # -------------------------
+  - repo: https://github.com/myint/autoflake
+    rev: v2.3.1
+    hooks:
+      - id: autoflake
+        args:
+          - --expand-star-imports
+          - --ignore-init-module-imports
+          - --in-place
+          - --remove-all-unused-imports
+          - --remove-unused-variables
+          - --remove-duplicate-keys
+
+  # -------------------------
+  # Formatting (Black)
+  # -------------------------
+  - repo: https://github.com/psf/black
+    rev: 26.1.0  # Version stable récente
+    hooks:
+      - id: black
+        args: ["--line-length=100"]
+        exclude: (.md|.rst|/__init__\.py|__manifest__\.py)
+
+  # -------------------------
+  # Sorting Imports (Isort)
+  # -------------------------
+  - repo: https://github.com/PyCQA/isort
+    rev: 7.0.0
+    hooks:
+      - id: isort
+        exclude: /__init__\.py$
+
+  # -------------------------
+  # Linting (Flake8)
+  # -------------------------
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.3.0
+    hooks:
+      - id: flake8
+        additional_dependencies:
+          - flake8-builtins
+          - flake8-cognitive-complexity
+          - flake8-comprehensions
+          - flake8-debugger
+          - flake8-deprecated
+          - flake8-eradicate
+          - flake8-print
+          - flake8-bugbear
+        args:
+          - --max-line-length=100
+          - --ignore=E203,W503,CCR001
+        exclude: (.md|.rst|/__init__\.py|__manifest__\.py)
+
+  # -------------------------
+  # Modern Python (Pyupgrade)
+  # -------------------------
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.21.2
+    hooks:
+      - id: pyupgrade
+        args: ["--keep-percent-format"]
+
+  # -------------------------
+  # Repo hygiene (Hooks Standards)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: debug-statements
+      - id: check-case-conflict
+      - id: check-docstring-first
+      - id: check-executables-have-shebangs
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: check-xml
+#      - id: mixed-line-ending
+#        args: ["--fix=lf"]
