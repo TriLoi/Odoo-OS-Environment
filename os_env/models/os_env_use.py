@@ -1,41 +1,68 @@
 import json
 import logging
 import os
+import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
 
+# To search ref('module.xml_id') or ref("module.xml_id")
+_REF_PATTERN = re.compile(r"""^ref\(\s*['"](.+?)['"]\s*\)$""")
+
 
 def _nullable(convert):
-    """Empty (or blank) environment value -> None, otherwise convert the stripped value."""
-    return lambda raw: convert(raw.strip()) if raw.strip() else None
+    """Empty (or blank) environment value -> None, otherwise convert(env, field, stripped value)."""
+
+    def wrapper(env, field, raw):
+        value = raw.strip()
+        return convert(env, field, value) if value else None
+
+    return wrapper
 
 
-def _to_commands(raw):
-    """Comma-separated ids, e.g. "1,4,7" -> [(6, 0, [1, 4, 7])]."""
-    return [(6, 0, [int(v) for v in raw.split(",") if v.strip()])]
+def _simple(convert):
+    """Adapt a converter of the value alone to the (env, field, value) signature."""
+    return lambda env, field, value: convert(value)
 
 
-# Field type -> function turning the raw environment string into a value for that field.
+def _record_id(env, field, value):
+    """Id of a related record, given as an integer, an XML id or ref('module.xml_id')."""
+    if value.isdigit():
+        return int(value)
+    match = _REF_PATTERN.match(value)
+    if match:
+        value = match.group(1)
+    record = env.ref(value, raise_if_not_found=False)
+    if not record or record._name != field.relation:
+        raise ValueError(f"no {field.relation} record with external id {value!r}")
+    return record.id
+
+
+def _to_commands(env, field, value):
+    """Comma-separated ids or XML ids, e.g. "1,ref('base.main_company')" -> [(6, 0, [1, 42])]."""
+    return [(6, 0, [_record_id(env, field, v.strip()) for v in value.split(",") if v.strip()])]
+
+
+# Field type -> function (env, field, raw string) -> value for that field.
 # The keys are the allow-list: field types not listed here are refused by the constraint.
 ENV_VALUE_CONVERTERS = {
-    "char": lambda raw: raw,
-    "text": lambda raw: raw,
-    "html": lambda raw: raw,
-    "selection": lambda raw: raw,
-    "reference": lambda raw: raw,
-    "boolean": _nullable(lambda v: v.lower() in ("1", "true", "yes", "on", "y")),
-    "integer": _nullable(int),
-    "many2one": _nullable(int),
-    "many2one_reference": _nullable(int),
-    "float": _nullable(float),
-    "monetary": _nullable(float),
-    "date": _nullable(fields.Date.to_date),
-    "datetime": _nullable(fields.Datetime.to_datetime),
-    "json": _nullable(json.loads),
-    "properties": _nullable(json.loads),
+    "char": lambda env, field, raw: raw,
+    "text": lambda env, field, raw: raw,
+    "html": lambda env, field, raw: raw,
+    "selection": lambda env, field, raw: raw,
+    "reference": lambda env, field, raw: raw,
+    "boolean": _nullable(_simple(lambda v: v.lower() in ("1", "true", "yes", "on", "y"))),
+    "integer": _nullable(_simple(int)),
+    "many2one": _nullable(_record_id),
+    "many2one_reference": _nullable(_simple(int)),
+    "float": _nullable(_simple(float)),
+    "monetary": _nullable(_simple(float)),
+    "date": _nullable(_simple(fields.Date.to_date)),
+    "datetime": _nullable(_simple(fields.Datetime.to_datetime)),
+    "json": _nullable(_simple(json.loads)),
+    "properties": _nullable(_simple(json.loads)),
     "many2many": _nullable(_to_commands),
     "one2many": _nullable(_to_commands),
 }
@@ -140,7 +167,7 @@ class os_env_use(models.Model):
             field = record.field_id
             raw = os.getenv(record.os_env_id.key, default="")
             try:
-                value = ENV_VALUE_CONVERTERS[field.ttype](raw)
+                value = ENV_VALUE_CONVERTERS[field.ttype](self.env, field, raw)
             except (ValueError, TypeError) as e:
                 # Don't leak a secret value from raw value nor from exception text.
                 secret = record.os_env_id.is_value_secret
