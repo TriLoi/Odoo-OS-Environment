@@ -10,6 +10,7 @@
                     <field name="key"/>
                     <field name="displayed_value" optional="show"/>
                     <field name="is_value_secret" optional="hide"/>
+                    <field name="os_env_use_count" optional="show"/>
                 </list>
             </field>
         </record>

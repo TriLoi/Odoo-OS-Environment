@@ -45,6 +45,16 @@ class os_env(models.Model):
         string="Uses",
     )
 
+    os_env_use_count = fields.Integer(
+        string="Uses Count",
+        compute="_compute_os_env_use_count",
+    )
+
+    @api.depends("os_env_use_ids")
+    def _compute_os_env_use_count(self):
+        for record in self:
+            record.os_env_use_count = len(record.os_env_use_ids)
+
     def action_apply(self):
         no_use_records = self.filtered_domain([("os_env_use_ids", "=", False)])
         if no_use_records:
