@@ -20,9 +20,9 @@
                       <field name="field_id"/>
                     </group>
                     <notebook>
-                      <page string="Conversion">
+                      <page string="Conversion Script">
                         <group>
-                          <field name="conversion_script" widget="code" options="{'mode': 'python'}" nolabel="1" colspan="2"/>
+                          <field name="conversion_script" widget="code" options="{'mode': 'python'}" nolabel="1" colspan="2" readonly="not field_id"/>
                         </group>
                       </page>
                     </notebook>
