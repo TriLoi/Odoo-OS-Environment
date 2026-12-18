@@ -15,6 +15,7 @@
             <field name="res_model_id" ref="base.model_ir_config_parameter"/>
             <field name="field_id" ref="base.field_ir_config_parameter__value"/>
             <field name="res_id" ref="os_env.demo_os_env_odoo_version_config_parameter"/>
+            <field name="conversion_script">result = f"Odoo {value}"</field>
         </record>
 
     </data>
