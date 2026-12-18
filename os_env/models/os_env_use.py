@@ -5,29 +5,132 @@ import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.safe_eval import safe_eval
 
 _logger = logging.getLogger(__name__)
+
+
+class OsEnvConversionError(ValidationError):
+    """Raised by a conversion script to report a clean error message."""
+
 
 # To search ref('module.xml_id') or ref("module.xml_id")
 _REF_PATTERN = re.compile(r"""^ref\(\s*['"](.+?)['"]\s*\)$""")
 
+# Help text of the conversion script
+DEFAULT_CONVERSION_HEADER_HELP = """Python script run on the raw environment value.
+The script must set `result`.
 
-def _nullable(convert):
-    """Empty (or blank) environment value -> None, otherwise convert(env, field, stripped value)."""
+Variables:
+  value       : raw environment string (str)
+  result      : value to write on the field (must be set by the script)
+  env         : Odoo environment
+  model       : recordset of the target model (env[res_model])
+  record      : target record (the one behind res_id)
+  field       : ir.model.fields record of the target field
 
-    def wrapper(env, field, raw):
-        value = raw.strip()
-        return convert(env, field, value) if value else None
+Helpers:
+  ref(value), to_date(value), to_datetime(value), json_loads(value)
 
-    return wrapper
+Exception:
+  ConversionError("message") : stops the conversion with a clean message"""
+
+# Default conversion script per field type
+DEFAULT_CONVERSION = {
+    "char": "result = value",
+    "text": "result = value",
+    "html": "result = value",
+    "selection": "result = value",
+    "reference": "result = value",
+    "boolean": "\n".join(
+        [
+            "value = value.strip()",
+            "result = value.lower() in ('1', 'true', 'yes', 'on', 'y') if value else None",
+        ]
+    ),
+    "integer": "\n".join(
+        [
+            "value = value.strip()",
+            "result = int(value) if value else None",
+        ]
+    ),
+    "many2one": "\n".join(
+        [
+            "value = value.strip()",
+            "result = ref(value) if value else None",
+        ]
+    ),
+    "many2one_reference": "\n".join(
+        [
+            "value = value.strip()",
+            "result = int(value) if value else None",
+        ]
+    ),
+    "float": "\n".join(
+        [
+            "value = value.strip()",
+            "result = float(value) if value else None",
+        ]
+    ),
+    "monetary": "\n".join(
+        [
+            "value = value.strip()",
+            "result = float(value) if value else None",
+        ]
+    ),
+    "date": "\n".join(
+        [
+            "value = value.strip()",
+            "result = to_date(value) if value else None",
+        ]
+    ),
+    "datetime": "\n".join(
+        [
+            "value = value.strip()",
+            "result = to_datetime(value) if value else None",
+        ]
+    ),
+    "json": "\n".join(
+        [
+            "value = value.strip()",
+            "result = json_loads(value) if value else None",
+        ]
+    ),
+    "properties": "\n".join(
+        [
+            "value = value.strip()",
+            "result = json_loads(value) if value else None",
+        ]
+    ),
+    "many2many": "\n".join(
+        [
+            "value = value.strip()",
+            "result = [(6, 0, [ref(v.strip()) for v in value.split(',') if v.strip()])] if value else None",  # noqa E501
+        ]
+    ),
+    "one2many": "\n".join(
+        [
+            "value = value.strip()",
+            "result = [(6, 0, [ref(v.strip()) for v in value.split(',') if v.strip()])] if value else None",  # noqa E501
+        ]
+    ),
+}
+
+SUPPORTED_TTYPES = tuple(DEFAULT_CONVERSION)
 
 
-def _simple(convert):
-    """Adapt a converter of the value alone to the (env, field, value) signature."""
-    return lambda env, field, value: convert(value)
+def _default_script(ttype):
+    """Default conversion script of a field type: the help as comments, then the code."""
+    code = DEFAULT_CONVERSION.get(ttype)
+    if not code:
+        return ""
+    header = "\n".join(
+        ("# " + line).rstrip() for line in DEFAULT_CONVERSION_HEADER_HELP.splitlines()
+    )
+    return header + "\n" + code + "\n"
 
 
-def _record_id(env, field, value):
+def _get_id_from_ref(env, field, value):
     """Id of a related record, given as an integer, an XML id or ref('module.xml_id')."""
     if value.isdigit():
         return int(value)
@@ -38,36 +141,6 @@ def _record_id(env, field, value):
     if not record or record._name != field.relation:
         raise ValueError(f"no {field.relation} record with external id {value!r}")
     return record.id
-
-
-def _to_commands(env, field, value):
-    """Comma-separated ids or XML ids, e.g. "1,ref('base.main_company')" -> [(6, 0, [1, 42])]."""
-    return [(6, 0, [_record_id(env, field, v.strip()) for v in value.split(",") if v.strip()])]
-
-
-# Field type -> function (env, field, raw string) -> value for that field.
-# The keys are the allow-list: field types not listed here are refused by the constraint.
-ENV_VALUE_CONVERTERS = {
-    "char": lambda env, field, raw: raw,
-    "text": lambda env, field, raw: raw,
-    "html": lambda env, field, raw: raw,
-    "selection": lambda env, field, raw: raw,
-    "reference": lambda env, field, raw: raw,
-    "boolean": _nullable(_simple(lambda v: v.lower() in ("1", "true", "yes", "on", "y"))),
-    "integer": _nullable(_simple(int)),
-    "many2one": _nullable(_record_id),
-    "many2one_reference": _nullable(_simple(int)),
-    "float": _nullable(_simple(float)),
-    "monetary": _nullable(_simple(float)),
-    "date": _nullable(_simple(fields.Date.to_date)),
-    "datetime": _nullable(_simple(fields.Datetime.to_datetime)),
-    "json": _nullable(_simple(json.loads)),
-    "properties": _nullable(_simple(json.loads)),
-    "many2many": _nullable(_to_commands),
-    "one2many": _nullable(_to_commands),
-}
-
-SUPPORTED_TTYPES = tuple(ENV_VALUE_CONVERTERS)
 
 
 class os_env_use(models.Model):
@@ -122,6 +195,26 @@ class os_env_use(models.Model):
         domain="[('model_id', '=', res_model_id)]",
     )
 
+    conversion_script = fields.Text(
+        string="Conversion Script",
+        help=DEFAULT_CONVERSION_HEADER_HELP,
+        required=True,
+    )
+
+    default_conversion_script = fields.Text(
+        string="Default Conversion Script",
+        compute="_compute_default_conversion_script",
+        help="Conversion used when Conversion Script is empty, for the field type.",
+    )
+
+    @api.depends("field_id.ttype")
+    def _compute_default_conversion_script(self):
+        for record in self:
+            record.default_conversion_script = _default_script(record.field_id.ttype) or (
+                "raise ConversionError('Conversion script not available for field type \"%s\".')"
+                % record.field_id.ttype
+            )
+
     @api.constrains("res_model_id", "res_id", "field_id")
     def _check_field(self):
         for record in self.filtered_domain([("res_id", "!=", False), ("field_id", "!=", False)]):
@@ -149,8 +242,19 @@ class os_env_use(models.Model):
         for record in self:
             record.field_id = False
 
+    @api.onchange("field_id")
+    def _onchange_field_id(self):
+        defaults = {_default_script(ttype) for ttype in DEFAULT_CONVERSION}
+        for record in self:
+            if not record.conversion_script or record.conversion_script in defaults:
+                record.conversion_script = _default_script(record.field_id.ttype)
+
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("field_id") and not vals.get("conversion_script"):
+                ttype = self.env["ir.model.fields"].browse(vals["field_id"]).ttype
+                vals["conversion_script"] = _default_script(ttype)
         records = super().create(vals_list)
         records.apply()
         return records
@@ -164,10 +268,29 @@ class os_env_use(models.Model):
         for record in self.filtered_domain(
             [("os_env_id", "!=", False), ("res_id", "!=", False), ("field_id", "!=", False)]
         ):
-            field = record.field_id
             raw = os.getenv(record.os_env_id.key, default="")
             try:
-                value = ENV_VALUE_CONVERTERS[field.ttype](self.env, field, raw)
+                namespace = {
+                    "value": raw,
+                    "result": None,
+                    "env": self.env,
+                    "model": self.env[record.res_model],
+                    "record": self.env[record.res_model].browse(record.res_id),
+                    "field": record.field_id,
+                    "ConversionError": OsEnvConversionError,
+                    # Default argument binds the field of this iteration (loop variable).
+                    "ref": lambda ref, field=record.field_id: _get_id_from_ref(
+                        self.env,
+                        field,
+                        str(ref).strip(),
+                    ),
+                    "to_date": fields.Date.to_date,
+                    "to_datetime": fields.Datetime.to_datetime,
+                    "json_loads": json.loads,
+                }
+                safe_eval(record.conversion_script, namespace, mode="exec")
+                value = namespace["result"]
+
             except (ValueError, TypeError) as e:
                 # Don't leak a secret value from raw value nor from exception text.
                 secret = record.os_env_id.is_value_secret
@@ -175,8 +298,8 @@ class os_env_use(models.Model):
                     _(
                         'Invalid value "%(value)s" for field "%(field)s" (type %(type)s): %(error)s',  # noqa E501
                         value="********" if secret else raw,
-                        field=field.name,
-                        type=field.ttype,
+                        field=record.field_id.name,
+                        type=record.field_id.ttype,
                         error=type(e).__name__ if secret else e,
                     )
                 ) from e
@@ -187,10 +310,10 @@ class os_env_use(models.Model):
                     record.id,
                     record.res_model,
                     record.res_id,
-                    field.name,
+                    record.field_id.name,
                 )
                 continue
-            target[field.name] = value
+            target[record.field_id.name] = value
 
     def action_apply(self):
         try:

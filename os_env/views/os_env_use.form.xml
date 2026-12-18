@@ -19,7 +19,16 @@
                       <field name="res_id"/>
                       <field name="field_id"/>
                     </group>
-                    <notebook/>
+                    <notebook>
+                      <page string="Conversion">
+                        <group string="Conversion Script">
+                          <field name="conversion_script" widget="code" options="{'mode': 'python'}" nolabel="1" colspan="2"/>
+                        </group>
+                        <group string="Default Conversion Script">
+                          <field name="default_conversion_script" widget="code" options="{'mode': 'python'}" nolabel="1" colspan="2"/>
+                        </group>
+                      </page>
+                    </notebook>
                 </sheet>
               </form>
           </field>
