@@ -153,6 +153,16 @@ class os_env_use(models.Model):
         "UNIQUE(os_env_id, res_model_id, res_id, field_id)", "Use must be unique!"
     )
 
+    @api.depends("os_env_id", "res_model_id", "res_id", "field_id")
+    def _compute_display_name(self):
+        for record in self:
+            record.display_name = "%s -> %s(%d).%s" % (
+                record.os_env_id.display_name,
+                record.res_model_id.model,
+                record.res_id,
+                record.field_id.name,
+            )
+
     def _register_hook(self):
         super()._register_hook()
         try:
