@@ -7,11 +7,11 @@
             <field name="priority">16</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="os_env_id" invisible="not context.get('hide_os_env_id')"/>
+                    <field name="os_env_id" invisible="context.get('hide_os_env_id')"/>
                     <field name="res_model_id"/>
                     <field name="res_id"/>
                     <field name="field_id"/>
-                    <filter name="group_os_env_id" string="Parents" context="{'group_by': 'os_env_id'}"/>
+                    <filter name="group_os_env_id" string="Parents" context="{'group_by': 'os_env_id'}" invisible="context.get('hide_os_env_id')"/>
                     <filter name="group_res_model_id" string="Models" context="{'group_by': 'res_model_id'}"/>
                     <filter name="group_res_id" string="Records" context="{'group_by': 'res_id'}"/>
                     <filter name="group_field_id" string="Fields" context="{'group_by': 'field_id'}"/>

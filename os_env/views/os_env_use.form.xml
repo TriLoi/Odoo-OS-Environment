@@ -13,7 +13,7 @@
                 </header>
                 <sheet>
                     <group>
-                      <field name="os_env_id" options="{'no_create': True}" invisible="not context.get('hide_os_env_id')"/>
+                      <field name="os_env_id" options="{'no_create': True}" invisible="context.get('hide_os_env_id')"/>
                       <field name="res_model_id"/>
                       <field name="res_model" invisible="1"/>
                       <field name="res_id"/>

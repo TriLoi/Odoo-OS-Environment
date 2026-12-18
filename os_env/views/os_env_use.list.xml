@@ -7,7 +7,7 @@
             <field name="priority">16</field>
             <field name="arch" type="xml">
                 <list>
-                    <field name="os_env_id" options="{'no_create': True}"/>
+                    <field name="os_env_id" options="{'no_create': True}" column_invisible="context.get('hide_os_env_id')"/>
                     <field name="res_model_id"/>
                     <field name="res_id"/>
                     <field name="field_id"/>
