@@ -15,7 +15,24 @@
             <field name="res_model_id" ref="base.model_ir_config_parameter"/>
             <field name="field_id" ref="base.field_ir_config_parameter__value"/>
             <field name="res_id" ref="os_env.demo_os_env_odoo_version_config_parameter"/>
-            <field name="conversion_script">result = f"Odoo {value}"</field>
+            <field name="conversion_script"># Python script run on the raw environment value.
+# The script must set `result`.
+#
+# Variables:
+#   value       : raw environment string (str)
+#   result      : value to write on the field (must be set by the script)
+#   env         : Odoo environment
+#   model       : recordset of the target model (env[res_model])
+#   record      : target record (the one behind res_id)
+#   field       : ir.model.fields record of the target field
+#
+# Helpers:
+#   ref(value), to_date(value), to_datetime(value), json_loads(value)
+#
+# Exception:
+#   raise ConversionError("message") : stops the conversion with a clean message
+result = f"Odoo {value}"
+</field>
         </record>
 
     </data>
