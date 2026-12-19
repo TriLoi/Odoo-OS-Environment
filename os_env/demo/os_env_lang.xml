@@ -11,7 +11,7 @@
             <field name="res_model_id" ref="base.model_base_language_install"/>
             <field name="conversion_script">code = value.split(".", 1)[0]
 lang = env['res.lang'].with_context(active_test=False).search([('code', '=', code)])
-wiz = env['base.language.install'].create({'lang_ids': [(6, 0, lang.ids)]})
+wiz = model.create({'lang_ids': [(6, 0, lang.ids)]})
 wiz.lang_install()</field>
         </record>
 
