@@ -30,6 +30,8 @@ This module allows to define OS environment variables and their uses in Odoo rec
         'views/os_env_use.list.xml',
         'views/os_env_use.search.xml',
 
+        'wizards/os_env_use_reset_conversion_script.xml',
+
         'navigation/settings_technical_parameters_os_environment.xml',
     ],
 

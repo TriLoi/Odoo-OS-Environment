@@ -211,6 +211,16 @@ class os_env_use(models.Model):
         required=True,
     )
 
+    default_conversion_script = fields.Text(
+        string="Default Conversion Script",
+        compute="_compute_default_conversion_script",
+    )
+
+    @api.depends("field_id")
+    def _compute_default_conversion_script(self):
+        for record in self:
+            record.default_conversion_script = _default_script(record.field_id.ttype)
+
     @api.constrains("res_model_id", "res_id", "field_id")
     def _check_field(self):
         for record in self.filtered_domain([("res_id", "!=", False), ("field_id", "!=", False)]):

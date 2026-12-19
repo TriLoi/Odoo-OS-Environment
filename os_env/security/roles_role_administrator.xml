@@ -12,5 +12,11 @@
             <field name="model_id" ref="os_env.model_os_env_os_env_use"/>
             <field name="operation">crud</field>
         </record>
+        <record id="os_env.security_roles_role_administrator_access_os_env_use_reset_conversion_script" model="ir.access">
+            <field name="name">OS Environment Use Reset Conversion Script Administrator Access</field>
+            <field name="group_id" ref="base.group_system"/>
+            <field name="model_id" ref="os_env.model_os_env_os_env_use_reset_conversion_script"/>
+            <field name="operation">crud</field>
+        </record>
     </data>
 </odoo>
