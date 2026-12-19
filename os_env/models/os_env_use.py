@@ -238,11 +238,11 @@ class os_env_use(models.Model):
             record.default_conversion_script = _default_script(record.field_id.ttype)
 
     last_apply_success_date = fields.Datetime(
-        string="Last Application",
+        string="Last Success Application",
         readonly=True,
     )
 
-    last_apply_error_date = fields.Char(
+    last_apply_error_date = fields.Datetime(
         string="Last Application Error",
         readonly=True,
     )
