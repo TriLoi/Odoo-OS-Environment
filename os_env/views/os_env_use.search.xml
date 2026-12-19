@@ -14,6 +14,10 @@
                     <field name="last_apply_error_message"/>
                     <separator/>
                     <group>
+                        <filter name="generic_to_model" string="Generic To Model" domain="[('res_id', '=', False)]" help="Show only records generic to model"/>
+                        <filter name="target_record" string="Target Record" domain="[('res_id', '!=', False)]" help="Show only records that target specific record"/>
+                    </group>
+                    <group>
                         <filter name="never_applied" string="Never Applied" domain="[('last_apply_success_date', '=', False), ('last_apply_error_date', '=', False)]" help="Show only records that have never been applied"/>
                         <filter name="applied_once" string="Applied Before" domain="[('last_apply_success_date', '!=', False), ('last_apply_error_date', '!=', False)]" help="Show only records that were applied successfully before, but whose last apply failed"/>
                         <filter name="last_apply_failed" string="Apply Failed" domain="[('last_apply_success_date', '=', False), ('last_apply_error_date', '!=', False)]" help="Show only records whose apply has failed and never succeeded"/>
