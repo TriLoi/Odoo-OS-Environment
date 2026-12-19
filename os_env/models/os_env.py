@@ -34,7 +34,7 @@ class os_env(models.Model):
     )
 
     displayed_value = fields.Char(
-        string="Displayed Value",
+        string="Value",
         compute="_compute_displayed_value",
     )
 
