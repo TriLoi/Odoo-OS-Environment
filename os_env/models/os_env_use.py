@@ -19,14 +19,15 @@ _REF_PATTERN = re.compile(r"""^ref\(\s*['"](.+?)['"]\s*\)$""")
 
 # Help text of the conversion script
 DEFAULT_CONVERSION_HEADER_HELP = """Python script run on the raw environment value.
-The script must set `result`.
+The script must set `result` if Resource ID is set.
+If not, `result` should not.
 
 Variables:
   value       : raw environment string (str)
-  result      : value to write on the field (must be set by the script)
+  result      : value to write on the field (must be set by the script if Resource ID is set)
   env         : Odoo environment
   model       : recordset of the target model (env[res_model])
-  record      : target record (the one behind res_id)
+  record      : target record (the one behind Resource ID)
   field       : ir.model.fields record of the target field
 
 Helpers:
@@ -122,11 +123,11 @@ SUPPORTED_TTYPES = tuple(DEFAULT_CONVERSION)
 def _default_script(ttype):
     """Default conversion script of a field type: the help as comments, then the code."""
     code = DEFAULT_CONVERSION.get(ttype)
-    if not code:
-        return ""
     header = "\n".join(
         ("# " + line).rstrip() for line in DEFAULT_CONVERSION_HEADER_HELP.splitlines()
     )
+    if not code:
+        return header + "\n"
     return header + "\n" + code + "\n"
 
 
@@ -153,6 +154,22 @@ class os_env_use(models.Model):
         "UNIQUE(os_env_id, res_model_id, res_id, field_id)", "Use must be unique!"
     )
 
+    _check_res_id = models.Constraint(
+        """
+            CHECK(
+                (
+                    res_id != 0
+                    AND field_id IS NOT NULL
+                )
+                OR (
+                    res_id = 0
+                    AND field_id IS NULL
+                )
+            )
+        """,
+        "Field and Resource ID must be both used or both unused",
+    )
+
     _check_apply_error = models.Constraint(
         """
             CHECK(
@@ -172,11 +189,10 @@ class os_env_use(models.Model):
     @api.depends("os_env_id", "res_model_id", "res_id", "field_id")
     def _compute_display_name(self):
         for record in self:
-            record.display_name = "%s -> %s(%d).%s" % (
+            record.display_name = "%s -> %s%s" % (
                 record.os_env_id.display_name,
                 record.res_model_id.model,
-                record.res_id,
-                record.field_id.name,
+                "(%d).%s" % (record.res_id, record.field_id.name) if record.res_id else "",
             )
 
     def _register_hook(self):
@@ -197,6 +213,11 @@ class os_env_use(models.Model):
         required=True,
     )
 
+    @api.onchange("res_model_id")
+    def _onchange_res_model_id(self):
+        for record in self:
+            record.field_id = False
+
     res_model = fields.Char(
         string="Resource Model Name",
         related="res_model_id.model",
@@ -206,20 +227,33 @@ class os_env_use(models.Model):
     res_id = fields.Many2oneReference(
         string="Resource ID",
         model_field="res_model",
-        required=True,
     )
+
+    @api.onchange("res_id")
+    def _onchange_res_id(self):
+        for record in self:
+            if not record.res_id:
+                record.field_id = False
 
     field_id = fields.Many2one(
         string="Field",
         comodel_name="ir.model.fields",
         ondelete="cascade",
-        required=True,
         domain="[('model_id', '=', res_model_id)]",
     )
+
+    @api.onchange("field_id")
+    def _onchange_field_id(self):
+        defaults = {_default_script(ttype) for ttype in DEFAULT_CONVERSION}
+        defaults.add(_default_script(False))
+        for record in self:
+            if not record.conversion_script or record.conversion_script in defaults:
+                record.conversion_script = _default_script(record.field_id.ttype)
 
     conversion_script = fields.Text(
         string="Conversion Script",
         help=DEFAULT_CONVERSION_HEADER_HELP,
+        default=_default_script(False),
         required=True,
     )
 
@@ -248,40 +282,6 @@ class os_env_use(models.Model):
         readonly=True,
     )
 
-    @api.constrains("res_model_id", "res_id", "field_id")
-    def _check_field(self):
-        for record in self.filtered_domain([("res_id", "!=", False), ("field_id", "!=", False)]):
-            if record.field_id.model_id.id != record.res_model_id.id:
-                raise ValidationError(
-                    _(
-                        'Field "%s" does not belong to model "%s".',
-                        record.field_id.name,
-                        record.res_model_id.name,
-                    )
-                )
-
-            if record.field_id.ttype not in SUPPORTED_TTYPES:
-                raise ValidationError(
-                    _(
-                        "Field '%s' is not a valid field type for OS Environment Use. "
-                        "Supported types are: %s.",
-                        record.field_id.name,
-                        ", ".join(SUPPORTED_TTYPES),
-                    )
-                )
-
-    @api.onchange("res_model_id")
-    def _onchange_res_model_id(self):
-        for record in self:
-            record.field_id = False
-
-    @api.onchange("field_id")
-    def _onchange_field_id(self):
-        defaults = {_default_script(ttype) for ttype in DEFAULT_CONVERSION}
-        for record in self:
-            if not record.conversion_script or record.conversion_script in defaults:
-                record.conversion_script = _default_script(record.field_id.ttype)
-
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -300,7 +300,7 @@ class os_env_use(models.Model):
     def apply(self):
         now = fields.Datetime.now()
         for record in self.filtered_domain(
-            [("os_env_id", "!=", False), ("res_id", "!=", False), ("field_id", "!=", False)]
+            [("os_env_id", "!=", False), ("res_model_id", "!=", False)]
         ):
             try:
                 with self.env.cr.savepoint():
@@ -312,7 +312,11 @@ class os_env_use(models.Model):
                             "result": None,
                             "env": self.env,
                             "model": self.env[record.res_model],
-                            "record": self.env[record.res_model].browse(record.res_id),
+                            "record": (
+                                self.env[record.res_model].browse(record.res_id)
+                                if record.res_id
+                                else self.env[record.res_model]
+                            ),
                             "field": record.field_id,
                             "ConversionError": OsEnvConversionError,
                             # Default argument binds the field of this iteration (loop variable).
@@ -340,26 +344,29 @@ class os_env_use(models.Model):
                         ) from e
 
                     # Check the result
-                    if namespace["result"] is None:
+                    if namespace["result"] is None and record.res_id:
                         raise UserError(_('No "result" set in the script.'))
 
-                    # Get and update the record
-                    target = self.env[record.res_model].browse(record.res_id).exists()
-                    if not target:
-                        raise ValidationError(
-                            _(
-                                "OS Environment Use %s: %s(%s) does not exist.",
-                                record.id,
-                                record.res_model,
-                                record.res_id,
-                            )
-                        )
+                    if namespace["result"] is not None and not record.res_id:
+                        raise UserError(_('"result" set in the script.'))
 
-                    target.write(
-                        {
-                            record.field_id.name: namespace["result"],
-                        }
-                    )
+                    # Get and update the record
+                    if record.res_id:
+                        target = self.env[record.res_model].browse(record.res_id).exists()
+                        if not target:
+                            raise ValidationError(
+                                _(
+                                    "%s(%s) does not exist.",
+                                    record.res_model,
+                                    record.res_id,
+                                )
+                            )
+
+                        target.write(
+                            {
+                                record.field_id.name: namespace["result"],
+                            }
+                        )
 
                     # Flag apply as success
                     super(os_env_use, record).write(
@@ -404,3 +411,27 @@ class os_env_use(models.Model):
                 "sticky": False,
             },
         }
+
+    @api.constrains("res_model_id", "field_id")
+    def _check_field(self):
+        for record in self.filtered_domain(
+            [("res_model_id", "!=", False), ("field_id", "!=", False)]
+        ):
+            if record.field_id.model_id.id != record.res_model_id.id:
+                raise ValidationError(
+                    _(
+                        'Field "%s" does not belong to model "%s".',
+                        record.field_id.name,
+                        record.res_model_id.name,
+                    )
+                )
+
+            if record.field_id.ttype not in SUPPORTED_TTYPES:
+                raise ValidationError(
+                    _(
+                        "Field '%s' is not a valid field type for OS Environment Use. "
+                        "Supported types are: %s.",
+                        record.field_id.name,
+                        ", ".join(SUPPORTED_TTYPES),
+                    )
+                )
