@@ -34,6 +34,6 @@ class os_env_use_reset_convertion_script(models.TransientModel):
             res["new_conversion_script"] = use.default_conversion_script
         return res
 
-    def action_reset_conversion_script(self):
+    def action_save(self):
         self.ensure_one()
         self.os_env_use_id.write({"conversion_script": self.new_conversion_script})

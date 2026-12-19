@@ -6,14 +6,15 @@
             <field name="model">os_env.os_env_use_reset_conversion_script</field>
             <field name="arch" type="xml">
                 <form string="Reset Conversion Script">
-                    <group string="Old Conversion Script">
+                    <field name="os_env_use_id" invisible="1"/>
+                    <group string="Old Script">
                         <field name="os_env_use_conversion_script" nolabel="1" colspan="2" widget="code" options="{'mode': 'python'}" />
                     </group>
-                    <group string="New Conversion Script">
+                    <group string="New Script">
                         <field name="new_conversion_script" nolabel="1" colspan="2" widget="code" options="{'mode': 'python'}" />
                     </group>
                     <footer>
-                        <button string="Reset Conversion Script" name="action_reset_conversion_script" type="object" class="btn-primary"/>
+                        <button string="Save" name="action_save" type="object" class="btn-primary"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>
