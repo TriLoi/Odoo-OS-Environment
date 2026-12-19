@@ -181,11 +181,7 @@ class os_env_use(models.Model):
 
     def _register_hook(self):
         super()._register_hook()
-        try:
-            with self.env.cr.savepoint():
-                self.search([]).apply()
-        except Exception:
-            _logger.exception("OS environment: failed to apply variables at startup")
+        self.search([]).apply()
 
     os_env_id = fields.Many2one(
         string="OS Environment",
