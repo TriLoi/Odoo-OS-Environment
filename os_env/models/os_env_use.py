@@ -4,7 +4,7 @@ import os
 import re
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tools.safe_eval import safe_eval
 
 _logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ Helpers:
   ref(value), to_date(value), to_datetime(value), json_loads(value)
 
 Exception:
-  ConversionError("message") : stops the conversion with a clean message"""
+  raise ConversionError("message") : stops the conversion with a clean message"""
 
 # Default conversion script per field type
 DEFAULT_CONVERSION = {
@@ -153,6 +153,22 @@ class os_env_use(models.Model):
         "UNIQUE(os_env_id, res_model_id, res_id, field_id)", "Use must be unique!"
     )
 
+    _check_apply_error = models.Constraint(
+        """
+            CHECK(
+                (
+                    last_apply_error_date IS NOT NULL
+                    AND last_apply_error_message IS NOT NULL
+                )
+                OR (
+                    last_apply_error_date IS NULL
+                    AND last_apply_error_message IS NULL
+                )
+            )
+        """,
+        "Apply error malformated!",
+    )
+
     @api.depends("os_env_id", "res_model_id", "res_id", "field_id")
     def _compute_display_name(self):
         for record in self:
@@ -221,6 +237,21 @@ class os_env_use(models.Model):
         for record in self:
             record.default_conversion_script = _default_script(record.field_id.ttype)
 
+    last_apply_success_date = fields.Datetime(
+        string="Last Application",
+        readonly=True,
+    )
+
+    last_apply_error_date = fields.Char(
+        string="Last Application Error",
+        readonly=True,
+    )
+
+    last_apply_error_message = fields.Char(
+        string="Last Application Error Message",
+        readonly=True,
+    )
+
     @api.constrains("res_model_id", "res_id", "field_id")
     def _check_field(self):
         for record in self.filtered_domain([("res_id", "!=", False), ("field_id", "!=", False)]):
@@ -271,79 +302,109 @@ class os_env_use(models.Model):
         return res
 
     def apply(self):
+        now = fields.Datetime.now()
         for record in self.filtered_domain(
             [("os_env_id", "!=", False), ("res_id", "!=", False), ("field_id", "!=", False)]
         ):
-            raw = os.getenv(record.os_env_id.key, default="")
             try:
-                namespace = {
-                    "value": raw,
-                    "result": None,
-                    "env": self.env,
-                    "model": self.env[record.res_model],
-                    "record": self.env[record.res_model].browse(record.res_id),
-                    "field": record.field_id,
-                    "ConversionError": OsEnvConversionError,
-                    # Default argument binds the field of this iteration (loop variable).
-                    "ref": lambda ref, field=record.field_id: _get_id_from_ref(
-                        self.env,
-                        field,
-                        str(ref).strip(),
-                    ),
-                    "to_date": fields.Date.to_date,
-                    "to_datetime": fields.Datetime.to_datetime,
-                    "json_loads": json.loads,
-                }
-                safe_eval(record.conversion_script, namespace, mode="exec")
-                value = namespace["result"]
+                with self.env.cr.savepoint():
+                    # Execute the conversion code
+                    try:
+                        raw = os.getenv(record.os_env_id.key, default="")
+                        namespace = {
+                            "value": raw,
+                            "result": None,
+                            "env": self.env,
+                            "model": self.env[record.res_model],
+                            "record": self.env[record.res_model].browse(record.res_id),
+                            "field": record.field_id,
+                            "ConversionError": OsEnvConversionError,
+                            # Default argument binds the field of this iteration (loop variable).
+                            "ref": lambda ref, field=record.field_id: _get_id_from_ref(
+                                self.env,
+                                field,
+                                str(ref).strip(),
+                            ),
+                            "to_date": fields.Date.to_date,
+                            "to_datetime": fields.Datetime.to_datetime,
+                            "json_loads": json.loads,
+                        }
+                        safe_eval(record.conversion_script, namespace, mode="exec")
+                    except (ValueError, TypeError) as e:
+                        # Don't leak a secret value from raw value nor from exception text.
+                        secret = record.os_env_id.is_value_secret
+                        raise ValidationError(
+                            _(
+                                'Invalid value "%(value)s" for field "%(field)s" (type %(type)s): %(error)s',  # noqa E501
+                                value="********" if secret else raw,
+                                field=record.field_id.name,
+                                type=record.field_id.ttype,
+                                error=type(e).__name__ if secret else e,
+                            )
+                        ) from e
 
-            except (ValueError, TypeError) as e:
-                # Don't leak a secret value from raw value nor from exception text.
-                secret = record.os_env_id.is_value_secret
-                raise ValidationError(
-                    _(
-                        'Invalid value "%(value)s" for field "%(field)s" (type %(type)s): %(error)s',  # noqa E501
-                        value="********" if secret else raw,
-                        field=record.field_id.name,
-                        type=record.field_id.ttype,
-                        error=type(e).__name__ if secret else e,
+                    # Check the result
+                    if namespace["result"] is None:
+                        raise UserError(_('No "result" set in the script.'))
+
+                    # Get and update the record
+                    target = self.env[record.res_model].browse(record.res_id).exists()
+                    if not target:
+                        raise ValidationError(
+                            _(
+                                "OS Environment Use %s: %s(%s) does not exist.",
+                                record.id,
+                                record.res_model,
+                                record.res_id,
+                            )
+                        )
+
+                    target.write(
+                        {
+                            record.field_id.name: namespace["result"],
+                        }
                     )
-                ) from e
-            target = self.env[record.res_model].browse(record.res_id).exists()
-            if not target:
-                _logger.warning(
-                    'OS Environment Use %s: %s(%s) does not exist, skipping field "%s".',
-                    record.id,
-                    record.res_model,
-                    record.res_id,
-                    record.field_id.name,
+
+                    # Flag apply as success
+                    super(os_env_use, record).write(
+                        {
+                            "last_apply_success_date": now,
+                            "last_apply_error_date": False,
+                            "last_apply_error_message": False,
+                        }
+                    )
+
+            except Exception as e:
+                # Flag apply as error
+                super(os_env_use, record).write(
+                    {
+                        "last_apply_error_date": now,
+                        "last_apply_error_message": str(e),
+                    }
                 )
-                continue
-            target[record.field_id.name] = value
 
     def action_apply(self):
-        try:
-            with self.env.cr.savepoint():
-                self.apply()
-        except Exception as e:
-            return {
-                "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": _("Error"),
-                    "message": e.args[0],
-                    "type": "danger",
-                    "sticky": True,
-                },
-            }
-        else:
-            return {
-                "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": _("Success"),
-                    "message": _("Applied successfully."),
-                    "type": "success",
-                    "sticky": False,
-                },
-            }
+        self.apply()
+        for record in self:
+            if record.last_apply_error_date:
+                return {
+                    "type": "ir.actions.client",
+                    "tag": "display_notification",
+                    "params": {
+                        "title": _("Error"),
+                        "message": _("Some use application(s) failed"),
+                        "type": "danger",
+                        "sticky": True,
+                    },
+                }
+
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Success"),
+                "message": _("Applied successfully."),
+                "type": "success",
+                "sticky": False,
+            },
+        }

@@ -64,29 +64,31 @@ class os_env(models.Model):
                     '", "'.join(no_use_records.mapped("key")),
                 )
             )
-        try:
-            with self.env.cr.savepoint():
-                for record in self:
-                    record.os_env_use_ids.apply()
-        except Exception as e:
-            return {
-                "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": _("Error"),
-                    "message": e.args[0],
-                    "type": "danger",
-                    "sticky": True,
-                },
-            }
-        else:
-            return {
-                "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": _("Success"),
-                    "message": _("Applied successfully."),
-                    "type": "success",
-                    "sticky": False,
-                },
-            }
+
+        for record in self:
+            record.os_env_use_ids.apply()
+
+        # Check use apply error
+        for record in self:
+            if record.last_apply_error_date:
+                return {
+                    "type": "ir.actions.client",
+                    "tag": "display_notification",
+                    "params": {
+                        "title": _("Error"),
+                        "message": _("Some use application(s) failed"),
+                        "type": "danger",
+                        "sticky": True,
+                    },
+                }
+
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Success"),
+                "message": _("Applied successfully."),
+                "type": "success",
+                "sticky": False,
+            },
+        }

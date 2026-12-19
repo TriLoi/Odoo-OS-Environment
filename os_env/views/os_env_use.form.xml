@@ -21,8 +21,13 @@
                     </group>
                     <notebook>
                       <page string="Conversion Script">
-                        <group>
+                        <group string="Script">
                           <field name="conversion_script" widget="code" options="{'mode': 'python'}" nolabel="1" colspan="2" readonly="not field_id"/>
+                        </group>
+                        <group string="Application">
+                          <field name="last_apply_success_date"/>
+                          <field name="last_apply_error_date" invisible="not last_apply_error_date"/>
+                          <field name="last_apply_error_message" invisible="not last_apply_error_date"/>
                         </group>
                       </page>
                     </notebook>
