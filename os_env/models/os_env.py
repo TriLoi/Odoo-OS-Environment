@@ -62,6 +62,23 @@ class os_env(models.Model):
         for record in self:
             record.os_env_use_count = len(record.os_env_use_ids)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Upsert instead insert
+        # to override existing OS Environment Variables
+        # created by _discover_environment_variables
+        record_ids = []
+        for vals in vals_list:
+            existing = (
+                self.search([("key", "=", vals.get("key"))], limit=1) if vals.get("key") else False
+            )
+            if existing:
+                existing.write(vals)
+                record_ids.append(existing.id)
+            else:
+                record_ids.append(super().create(vals).id)
+        return self.browse(record_ids)
+
     @api.model
     def _discover_environment_variables(self):
         """Create an os_env record for each server environment variable that has none yet."""
