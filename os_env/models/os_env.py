@@ -35,7 +35,8 @@ class os_env(models.Model):
     @api.depends("key", "is_value_secret")
     def _compute_value(self):
         for record in self:
-            record.displayed_value = os.getenv(record.key, default="")
+            # `key` is empty on a new record not yet filled in: os.getenv() needs a string.
+            record.displayed_value = os.getenv(record.key or "", default="")
             if record.is_value_secret and record.displayed_value:
                 record.displayed_value = "********"
 
