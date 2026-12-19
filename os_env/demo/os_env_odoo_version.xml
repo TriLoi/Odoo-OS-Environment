@@ -7,7 +7,7 @@
         </record>
 
         <record id="os_env.demo_os_env_odoo_version_config_parameter" model="ir.config_parameter">
-            <field name="key">odoo_version</field>
+            <field name="key">version</field>
         </record>
 
         <record id="os_env.demo_os_env_odoo_version_use" model="os_env.os_env_use">

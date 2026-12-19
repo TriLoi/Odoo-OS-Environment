@@ -35,22 +35,16 @@ class os_env(models.Model):
 
     displayed_value = fields.Char(
         string="Displayed Value",
-        compute="_compute_value",
+        compute="_compute_displayed_value",
     )
 
     @api.depends("key", "is_value_secret")
-    def _compute_value(self):
+    def _compute_displayed_value(self):
         for record in self:
             # `key` is empty on a new record not yet filled in: os.getenv() needs a string.
             record.displayed_value = os.getenv(record.key or "", default="")
             if record.is_value_secret and record.displayed_value:
                 record.displayed_value = "********"
-
-    @api.model
-    def _discover_environment_variables(self):
-        """Create an os_env record for each server environment variable that has none yet."""
-        existing = set(self.search([]).mapped("key"))
-        self.create([{"key": key} for key in sorted(os.environ) if key not in existing])
 
     os_env_use_ids = fields.One2many(
         comodel_name="os_env.os_env_use",
@@ -67,6 +61,12 @@ class os_env(models.Model):
     def _compute_os_env_use_count(self):
         for record in self:
             record.os_env_use_count = len(record.os_env_use_ids)
+
+    @api.model
+    def _discover_environment_variables(self):
+        """Create an os_env record for each server environment variable that has none yet."""
+        existing = set(self.search([]).mapped("key"))
+        self.create([{"key": key} for key in sorted(os.environ) if key not in existing])
 
     def action_apply(self):
         no_use_records = self.filtered_domain([("os_env_use_ids", "=", False)])
