@@ -17,6 +17,12 @@ class os_env(models.Model):
         for record in self:
             record.display_name = record.key
 
+    def _register_hook(self):
+        super()._register_hook()
+        # Runs at each server start: only when the General Settings option is enabled.
+        if self.env["ir.config_parameter"].sudo().get_bool("os_env.auto_discover"):
+            self._discover_environment_variables()
+
     key = fields.Char(
         string="Key",
         required=True,
@@ -39,6 +45,12 @@ class os_env(models.Model):
             record.displayed_value = os.getenv(record.key or "", default="")
             if record.is_value_secret and record.displayed_value:
                 record.displayed_value = "********"
+
+    @api.model
+    def _discover_environment_variables(self):
+        """Create an os_env record for each server environment variable that has none yet."""
+        existing = set(self.search([]).mapped("key"))
+        self.create([{"key": key} for key in sorted(os.environ) if key not in existing])
 
     os_env_use_ids = fields.One2many(
         comodel_name="os_env.os_env_use",

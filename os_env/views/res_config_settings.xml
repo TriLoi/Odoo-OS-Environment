@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="os_env.res_config_settings_view_form" model="ir.ui.view">
+            <field name="name">OS Environment Res Config Settings View Form</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//block[@id='user_default_rights']" position="after">
+                    <block title="OS Environment" name="os_env_setting_container">
+                        <setting id="os_env_auto_discover_setting"
+                                 help="Create an OS environment variable for each variable of the server that does not exist yet.">
+                            <field name="os_env_auto_discover"/>
+                        </setting>
+                    </block>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

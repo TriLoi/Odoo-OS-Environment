@@ -16,7 +16,7 @@ This module allows to define OS environment variables and their uses in Odoo rec
     'category': 'Technical',
     'version': '0.1',
 
-    'depends': ['base'],
+    'depends': ['base', 'base_setup'],
 
     'data': [
         'security/roles_role_administrator.xml',
@@ -29,6 +29,7 @@ This module allows to define OS environment variables and their uses in Odoo rec
         'views/os_env_use.form.xml',
         'views/os_env_use.list.xml',
         'views/os_env_use.search.xml',
+        'views/res_config_settings.xml',
 
         'wizards/os_env_use_reset_conversion_script.xml',
 
