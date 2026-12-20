@@ -115,12 +115,12 @@ class os_env(models.Model):
                 )
             )
 
-        for record in self:
-            record.os_env_use_ids.apply()
+        uses = self.mapped("os_env_use_ids")
+        uses.apply()
 
         # Check use apply error
-        for record in self:
-            if record.last_apply_error_date:
+        for use in uses:
+            if use.last_apply_error_date:
                 return {
                     "type": "ir.actions.client",
                     "tag": "display_notification",
