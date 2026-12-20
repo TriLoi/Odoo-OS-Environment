@@ -26,9 +26,8 @@
           <span class="h3 m-0 fw-bolder text-primary">Scripting</span>
         </div>
         <p class="m-0 small text-body lh-base">
-          A Python script turns the raw text value of
-          the environment
-          variable into an Odoo value, or performs an action from it.
+          Write a Python script to turn raw text value of an environment variable into an Odoo value,
+          or performs an action.
         </p>
       </div>
     </div>
@@ -41,8 +40,7 @@
           <span class="h3 m-0 fw-bolder text-primary">Apply</span>
         </div>
         <p class="m-0 small text-body lh-base">
-          Runs with the date of the last success or
-          the details of the last error on each use.
+          Run the script when needed to update record from server's environment variables.
         </p>
       </div>
     </div>
@@ -55,9 +53,7 @@
           <span class="h3 m-0 fw-bolder text-primary">Auto-discover</span>
         </div>
         <p class="m-0 small text-body lh-base">
-          An option in General Settings allows
-          automatic creation
-          for each environment variable of the server.
+          Scan all server's environment variables to configure them for your uses on Odoo records.
         </p>
       </div>
     </div>
@@ -65,6 +61,9 @@
   <div class="text-center mt-5 mb-4 ms-1">
     <span class="h1 fw-bolder text-primary align-middle">How it works</span>
   </div>
+  <p class="mt-3 mb-0 text-body lh-base">
+    Every server's environment variable actions are configurable :
+  </p>
   <div class="mw-100 mt-3 mb-0 mx-auto d-flex flex-column justify-content-center border bg-light rounded-3 p-4"
     style="width:600px">
     <div class="mb-0 mx-auto" style="position:relative; width:500px; height:304px">
@@ -120,7 +119,7 @@
     </li>
     <li>
       <b>OS Environment Variable Uses:</b>
-      record that link variable to an Odoo record.
+      record that link variable to an Odoo record or an Odoo model.
     </li>
   </ul>
   <p class="m-0 text-body lh-base">
@@ -156,7 +155,7 @@
           </div>
           <p class="m-0 small text-body lh-base">
             Create an environment variable with its key.
-            Its value is read from the server environment, never typed in the database.
+            Its value is read from the server environment.
           </p>
         </div>
       </div>
@@ -165,10 +164,10 @@
           <div class="d-flex align-items-center mb-2">
             <img class="flex-shrink-0 me-3" src="/os_env/static/description/step_2.svg?version=1" alt="2" width="32"
               height="32" />
-            <span class="h3 m-0 fw-bolder text-primary">Link</span>
+            <span class="h3 m-0 fw-bolder text-primary">Use</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            Create a use that points the variable to a field of a record for value change,
+            Create a use that links the variable to a field of a record for value change,
             or to a whole model for a global action.
           </p>
         </div>
@@ -270,9 +269,6 @@
       <li>
         Conversion scripts run in Odoo's sandbox (<code>safe_eval</code>).
         Only administrators can edit them.
-      </li>
-      <li>
-        Demo data is optional: install with demo data to see example variables and uses.
       </li>
     </ul>
   </div>
