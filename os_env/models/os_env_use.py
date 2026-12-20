@@ -1,11 +1,12 @@
 import json
 import logging
-import os
 import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.safe_eval import safe_eval
+
+from .os_env import get_initial_environ
 
 _logger = logging.getLogger(__name__)
 
@@ -306,7 +307,7 @@ class os_env_use(models.Model):
                 with self.env.cr.savepoint():
                     # Execute the conversion code
                     try:
-                        raw = os.getenv(record.os_env_id.key, default="")
+                        raw = get_initial_environ().get(record.os_env_id.key, "")
                         namespace = {
                             "value": raw,
                             "result": None,

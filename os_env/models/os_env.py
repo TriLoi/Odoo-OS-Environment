@@ -4,6 +4,26 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
+def get_initial_environ():
+    """Return the environment the server process was started with.
+
+    Odoo overwrites os.environ["TZ"] with "UTC" when it is imported
+    (odoo/_monkeypatches), so os.environ no longer holds the container value.
+    On Linux, /proc/self/environ keeps the initial environment.
+    """
+    try:
+        with open("/proc/self/environ", "rb") as f:
+            entries = f.read().split(b"\0")
+    except OSError:
+        return dict(os.environ)
+    environ = {}
+    for entry in entries:
+        name, sep, value = entry.partition(b"=")
+        if sep:
+            environ[name.decode(errors="replace")] = value.decode(errors="replace")
+    return environ
+
+
 class os_env(models.Model):
     _name = "os_env.os_env"
     _description = "OS Environment Variable"
@@ -41,8 +61,8 @@ class os_env(models.Model):
     @api.depends("key", "is_value_secret")
     def _compute_displayed_value(self):
         for record in self:
-            # `key` is empty on a new record not yet filled in: os.getenv() needs a string.
-            record.displayed_value = os.getenv(record.key or "", default="")
+            # `key` is empty on a new record not yet filled in: the lookup needs a string.
+            record.displayed_value = get_initial_environ().get(record.key or "", "")
             if record.is_value_secret and record.displayed_value:
                 record.displayed_value = "********"
 
@@ -83,7 +103,7 @@ class os_env(models.Model):
     def _discover_environment_variables(self):
         """Create an os_env record for each server environment variable that has none yet."""
         existing = set(self.search([]).mapped("key"))
-        self.create([{"key": key} for key in sorted(os.environ) if key not in existing])
+        self.create([{"key": key} for key in sorted(get_initial_environ()) if key not in existing])
 
     def action_apply(self):
         no_use_records = self.filtered_domain([("os_env_use_ids", "=", False)])
