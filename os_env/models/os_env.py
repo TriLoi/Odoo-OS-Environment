@@ -66,6 +66,43 @@ class os_env(models.Model):
             if record.is_value_secret and record.displayed_value:
                 record.displayed_value = "********"
 
+    is_from_code = fields.Boolean(
+        string="From Code", compute="_compute_is_from_code", search="_search_is_from_code"
+    )
+
+    def _compute_is_from_code(self):
+        for record in self:
+            record.is_from_code = (
+                self.env["ir.model.data"].search_count(
+                    [
+                        ("model", "=", self._name),
+                        ("res_id", "=", record.id),
+                    ],
+                    limit=1,
+                )
+                > 0
+            )
+
+    @api.model
+    def _search_is_from_code(self, operator, value):
+        # Records created from XML data (external ids) are "from code".
+        if operator in ("=", "!="):
+            values = {bool(value)}
+        elif operator in ("in", "not in"):
+            values = {bool(v) for v in value}
+        else:
+            raise NotImplementedError(_("Unsupported operator %s on From Code.", operator))
+        code_ids = set(
+            self.env["ir.model.data"].sudo().search([("model", "=", self._name)]).mapped("res_id")
+        )
+        # Evaluate the operator on each record's truth value, then return matching ids.
+        matching = [
+            record.id
+            for record in self.search([])
+            if ((record.id in code_ids) in values) == (operator in ("=", "in"))
+        ]
+        return [("id", "in", matching)]
+
     os_env_use_ids = fields.One2many(
         comodel_name="os_env.os_env_use",
         inverse_name="os_env_id",
@@ -98,6 +135,11 @@ class os_env(models.Model):
             else:
                 record_ids.append(super().create(vals).id)
         return self.browse(record_ids)
+
+    def write(self, vals):
+        res = super().write(vals)
+        self.mapped("os_env_use_ids").apply()
+        return res
 
     @api.model
     def _discover_environment_variables(self):
