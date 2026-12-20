@@ -7,9 +7,6 @@
             <field name="priority">16</field>
             <field name="arch" type="xml">
                 <list
-                    decoration-muted="not last_apply_success_date and not last_apply_error_date"
-                    decoration-it="not last_apply_success_date and not last_apply_error_date"
-                    decoration-success="last_apply_success_date and not last_apply_error_date"
                     decoration-danger="last_apply_error_date"
                 >
                     <field name="os_env_id" options="{'no_create': True}" column_invisible="context.get('hide_os_env_id')"/>

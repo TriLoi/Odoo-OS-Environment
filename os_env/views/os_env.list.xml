@@ -6,7 +6,11 @@
             <field name="model">os_env.os_env</field>
             <field name="priority">16</field>
             <field name="arch" type="xml">
-                <list decoration-muted="not os_env_use_ids" decoration-it="not os_env_use_ids">
+                <list
+                    decoration-danger="not displayed_value"
+                    decoration-muted="displayed_value and not os_env_use_ids"
+                    decoration-it="displayed_value and not os_env_use_ids"
+                >
                     <field name="key"/>
                     <field name="displayed_value" optional="show"/>
                     <field name="is_value_secret" optional="hide"/>
