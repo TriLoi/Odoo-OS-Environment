@@ -8,11 +8,10 @@
     </p>
   </div>
   <p class="mt-4 mb-0 mx-auto text-center text-body lh-base w-100">
-    The same code can run on several servers: a test server in another timezone, a production server with its own
-    company name, a server with a different language.
-    <b>OS Environment</b>
-    reads these values from the environment
-    of the Odoo server and writes them into the fields you choose.
+    The same code can run on several servers: a test server with other server email, a production server with its own
+    LDAP connection, a server with a different language.
+    <b>OS Environment</b> reads these values from the environment of the Odoo server and writes them into the fields
+    you choose.
   </p>
   <div class="text-center mt-5 mb-4 ms-1">
     <span class="h1 fw-bolder text-primary align-middle">Key features</span>
@@ -22,8 +21,7 @@
       <div class="h-100 bg-light border rounded-3 p-4">
         <div class="d-flex align-items-center mb-2">
           <span class="d-inline-flex align-items-center justify-content-center bg-white border rounded-3 p-2 text-primary me-2 mb-0">
-            <i class="oi" data-icon="code" aria-hidden="true">
-            </i>
+            <i class="oi" data-icon="code" aria-hidden="true"/>
           </span>
           <span class="h3 m-0 fw-bolder text-primary">Scripting</span>
         </div>
@@ -38,8 +36,7 @@
       <div class="h-100 bg-light border rounded-3 p-4">
         <div class="d-flex align-items-center mb-2">
           <span class="d-inline-flex align-items-center justify-content-center bg-white border rounded-3 p-2 text-primary me-2 mb-0">
-            <i class="oi" data-icon="play_arrow" aria-hidden="true">
-            </i>
+            <i class="oi" data-icon="play_arrow" aria-hidden="true"/>
           </span>
           <span class="h3 m-0 fw-bolder text-primary">Apply</span>
         </div>
@@ -53,8 +50,7 @@
       <div class="h-100 bg-light border rounded-3 p-4">
         <div class="d-flex align-items-center mb-2">
           <span class="d-inline-flex align-items-center justify-content-center bg-white border rounded-3 p-2 text-primary me-2 mb-0">
-            <i class="oi" data-icon="autorenew" aria-hidden="true">
-            </i>
+            <i class="oi" data-icon="autorenew" aria-hidden="true"/>
           </span>
           <span class="h3 m-0 fw-bolder text-primary">Auto-discover</span>
         </div>
@@ -81,18 +77,14 @@
           Read value from the Odoo server
         </div>
       </div>
-      <div class="bg-primary" style="position:absolute; left:130px; top:64px; width:1px; height:208px">
-      </div>
-      <div class="bg-primary" style="position:absolute; left:130px; top:112px; width:110px; height:1px">
-      </div>
+      <div class="bg-dark" style="position:absolute; left:130px; top:64px; width:1px; height:208px"/>
+      <div class="bg-dark" style="position:absolute; left:130px; top:112px; width:110px; height:1px"/>
       <img src="/os_env/static/description/arrow_right.svg" alt="" width="14" height="18"
         style="position:absolute; left:226px; top:103px" />
-      <div class="bg-primary" style="position:absolute; left:130px; top:192px; width:110px; height:1px">
-      </div>
+      <div class="bg-dark" style="position:absolute; left:130px; top:192px; width:110px; height:1px"/>
       <img src="/os_env/static/description/arrow_right.svg" alt="" width="14" height="18"
         style="position:absolute; left:226px; top:183px" />
-      <div class="bg-primary" style="position:absolute; left:130px; top:272px; width:110px; height:1px">
-      </div>
+      <div class="bg-dark" style="position:absolute; left:130px; top:272px; width:110px; height:1px"/>
       <img src="/os_env/static/description/arrow_right.svg" alt="" width="14" height="18"
         style="position:absolute; left:226px; top:263px" />
       <div class="d-flex flex-column justify-content-center text-center border bg-white rounded-3 pt-0 pe-3 pb-0 ps-3"
@@ -123,15 +115,11 @@
   </p>
   <ul class="text-body lh-base">
     <li>
-      <b>
-        OS Environment Variables:
-      </b>
+      <b>OS Environment Variables:</b>
       record associated by a server environment variable by key.
     </li>
     <li>
-      <b>
-        OS Environment Variable Uses:
-      </b>
+      <b>OS Environment Variable Uses:</b>
       record that link variable to an Odoo record.
     </li>
   </ul>
@@ -139,10 +127,7 @@
     Odoo reads them all to update records at server start or when records are created/updated.
   </p>
   <div class="text-center mt-5 mb-4 ms-1">
-    <span class="h1 fw-bolder text-primary align-middle">
-      Set up your
-      Odoo
-    </span>
+    <span class="h1 fw-bolder text-primary align-middle">Set up your Odoo</span>
   </div>
   <div class="mb-3 border bg-light rounded-3 p-4">
     <div class="row g-3 mx-0 mb-3">
@@ -170,8 +155,8 @@
             <span class="h3 m-0 fw-bolder text-primary">Declare</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            Create an environment variable
-            with its key. Its value is read from the server environment, never typed in the database.
+            Create an environment variable with its key.
+            Its value is read from the server environment, never typed in the database.
           </p>
         </div>
       </div>
@@ -183,8 +168,8 @@
             <span class="h3 m-0 fw-bolder text-primary">Link</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            Create a use that points the variable to a
-            field of a record for value change, or to a whole model for a global action.
+            Create a use that points the variable to a field of a record for value change,
+            or to a whole model for a global action.
           </p>
         </div>
       </div>
@@ -196,9 +181,9 @@
             <span class="h3 m-0 fw-bolder text-primary">Apply</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            On save, at server start or
-            on click on the Apply button, the script is executed and if needed, the result is set to the targeted
-            record.
+            On save, at server start or on click on the Apply button,
+            the script is executed and if needed,
+            the result is set to the targeted record.
           </p>
         </div>
       </div>
@@ -206,16 +191,14 @@
   </div>
   <div class="text-center mt-5 mb-4 ms-1">
     <span class="h1 fw-bolder text-primary align-middle">
-      Two kinds of
-      uses
+      Two uses
     </span>
   </div>
   <div class="row g-0 mx-n3 mt-3 pb-2">
     <div class="col-12 col-md-6 px-3">
       <div class="h2 text-center fw-bolder text-primary mt-md-4 mb-2">Use on record</div>
       <p class="text-center small text-body lh-base mb-3">
-        Linked to one
-        field of one record.
+        Linked to one field of one record.
         <br />
         The script returns the value, written to that field.
       </p>
@@ -224,27 +207,21 @@
         <div class="mb-0 mx-auto w-100">
           <div class="text-center border bg-white rounded-3 p-3">
             <div class="fw-bold text-uppercase small text-dark mb-2">Server environment</div>
-            <div class="small text-body lh-base">
-              Get environment variable value from its key
-            </div>
+            <div class="small text-body lh-base">Get environment variable value from its key</div>
           </div>
           <div class="d-flex justify-content-center mt-2 mb-2">
             <img src="/os_env/static/description/arrow_down.svg" alt="" width="36" height="18" class="d-block" />
           </div>
           <div class="text-center border bg-white rounded-3 p-3">
             <div class="fw-bold text-uppercase small text-dark mb-2">Conversion script</div>
-            <div class="small text-body lh-base">
-              Turns the value into an Odoo value
-            </div>
+            <div class="small text-body lh-base">Turns the value into an Odoo value</div>
           </div>
           <div class="d-flex justify-content-center mt-2 mb-2">
             <img src="/os_env/static/description/arrow_down.svg" alt="" width="36" height="18" class="d-block" />
           </div>
           <div class="text-center border bg-white rounded-3 p-3">
             <div class="fw-bold text-uppercase small text-dark mb-2">Target record</div>
-            <div class="small text-body lh-base">
-              Update record field value
-            </div>
+            <div class="small text-body lh-base">Update record field value</div>
           </div>
         </div>
       </div>
@@ -252,9 +229,8 @@
     <div class="col-12 col-md-6 px-3 border-start">
       <div class="h2 text-center fw-bolder text-primary mt-4 mb-2">Use on model</div>
       <p class="text-center small text-body lh-base mb-3">
-        Linked to a whole
-        model.
-        <br />
+        Linked to a whole model.
+        <br/>
         The script performs an action.
       </p>
       <div class="mb-4 d-flex flex-column justify-content-center border bg-light rounded-3 p-4 mx-auto"
@@ -262,27 +238,20 @@
         <div class="mb-0 mx-auto w-100">
           <div class="text-center border bg-white rounded-3 p-3">
             <div class="fw-bold text-uppercase small text-dark mb-2">Server environment</div>
-            <div class="small text-body lh-base">
-              Get environment variable value from its key
-            </div>
+            <div class="small text-body lh-base">Get environment variable value from its key</div>
           </div>
           <div class="d-flex justify-content-center mt-2 mb-2">
             <img src="/os_env/static/description/arrow_down.svg" alt="" width="36" height="18" class="d-block" />
           </div>
           <div class="text-center border bg-white rounded-3 p-3">
             <div class="fw-bold text-uppercase small text-dark mb-2">Conversion script</div>
-            <div class="small text-body lh-base">
-              Execute an action from the linked model
-            </div>
+            <div class="small text-body lh-base">Execute an action from the linked model</div>
           </div>
         </div>
       </div>
     </div>
   </div><div class="text-center mt-5 mb-4 ms-1">
-    <span class="h1 fw-bolder text-primary align-middle">
-      Technical
-      notes
-    </span>
+    <span class="h1 fw-bolder text-primary align-middle">Technical notes</span>
   </div>
   <div class="mb-3 bg-light border rounded-3 p-4">
     <ul class="m-0 small text-body lh-base ps-4">
