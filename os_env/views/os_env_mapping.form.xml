@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-      <record model="ir.ui.view" id="os_env.views_os_env_use_form">
-          <field name="name">OS Environment Variable Use Form View</field>
-          <field name="model">os_env.os_env_use</field>
+      <record model="ir.ui.view" id="os_env.views_os_env_mapping_form">
+          <field name="name">OS Environment Variable Mapping Form View</field>
+          <field name="model">os_env.os_env_mapping</field>
           <field name="priority">16</field>
           <field name="arch" type="xml">
               <form disable_autofocus="1">

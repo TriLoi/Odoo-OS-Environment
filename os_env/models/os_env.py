@@ -109,28 +109,28 @@ class os_env(models.Model):
         ]
         return [("id", "in", matching)]
 
-    os_env_use_ids = fields.One2many(
-        comodel_name="os_env.os_env_use",
+    os_env_mapping_ids = fields.One2many(
+        comodel_name="os_env.os_env_mapping",
         inverse_name="os_env_id",
-        string="Uses",
+        string="Mappings",
     )
 
-    os_env_use_count = fields.Char(
-        string="Uses Count",
-        compute="_compute_os_env_use_count",
+    os_env_mapping_count = fields.Char(
+        string="Mappings Count",
+        compute="_compute_os_env_mapping_count",
     )
 
-    @api.depends("os_env_use_ids")
-    def _compute_os_env_use_count(self):
+    @api.depends("os_env_mapping_ids")
+    def _compute_os_env_mapping_count(self):
         for record in self:
-            record.os_env_use_count = "0"
+            record.os_env_mapping_count = "0"
 
-            uses_count = self.env["os_env.os_env_use"].search_count(
+            uses_count = self.env["os_env.os_env_mapping"].search_count(
                 [("os_env_id", "=", record.id), ("active", "in", [True, False])]
             )
             if uses_count != 0:
-                record.os_env_use_count = "%d / %d" % (
-                    len(record.os_env_use_ids),
+                record.os_env_mapping_count = "%d / %d" % (
+                    len(record.os_env_mapping_ids),
                     uses_count,
                 )
 
@@ -153,7 +153,7 @@ class os_env(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        self.mapped("os_env_use_ids").apply()
+        self.mapped("os_env_mapping_ids").apply()
         return res
 
     @api.model
@@ -171,16 +171,16 @@ class os_env(models.Model):
                     '", "'.join(archived_records.mapped("display_name")),
                 )
             )
-        no_use_records = self.filtered_domain([("os_env_use_ids", "=", False)])
+        no_use_records = self.filtered_domain([("os_env_mapping_ids", "=", False)])
         if no_use_records:
             raise ValidationError(
                 _(
-                    'No use defined for OS environment variable(s) "%s".',
+                    'No mapping defined for OS environment variable(s) "%s".',
                     '", "'.join(no_use_records.mapped("display_name")),
                 )
             )
 
-        uses = self.mapped("os_env_use_ids")
+        uses = self.mapped("os_env_mapping_ids")
         uses.apply()
 
         # Check use apply error
@@ -191,7 +191,7 @@ class os_env(models.Model):
                     "tag": "display_notification",
                     "params": {
                         "title": _("Error"),
-                        "message": _("Some use application(s) failed"),
+                        "message": _("Some mapping application(s) failed"),
                         "type": "danger",
                         "sticky": True,
                     },

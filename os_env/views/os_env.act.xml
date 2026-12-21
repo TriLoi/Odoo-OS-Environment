@@ -13,8 +13,8 @@
         </record>
 
         <record model="ir.actions.act_window" id="os_env.views_os_env_act_uses">
-            <field name="name">OS Environment Variable Uses</field>
-            <field name="res_model">os_env.os_env_use</field>
+            <field name="name">OS Environment Variable Mappings</field>
+            <field name="res_model">os_env.os_env_mapping</field>
             <field name="view_mode">list,form</field>
             <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
             <field name="domain">[('os_env_id', '=', active_id)]</field>

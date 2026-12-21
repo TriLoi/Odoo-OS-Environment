@@ -6,7 +6,7 @@
             <field name="is_value_secret">0</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_demo_user0" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_demo_user0" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>
@@ -14,7 +14,7 @@
             <field name="conversion_script">result = value</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_public_user" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_public_user" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>
@@ -22,7 +22,7 @@
             <field name="conversion_script">result = value</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_template_portal_user_id" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_template_portal_user_id" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>
@@ -30,7 +30,7 @@
             <field name="conversion_script">result = value</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_user_admin" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_user_admin" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>
@@ -38,7 +38,7 @@
             <field name="conversion_script">result = value</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_demo" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_demo" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>
@@ -46,7 +46,7 @@
             <field name="conversion_script">result = value</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_user_light" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_user_light" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>
@@ -54,7 +54,7 @@
             <field name="conversion_script">result = value</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_user_root" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_user_root" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>
@@ -62,7 +62,7 @@
             <field name="conversion_script">result = value</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_data_user_manager" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_data_user_manager" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>
@@ -70,7 +70,7 @@
             <field name="conversion_script">result = value</field>
         </record>
 
-        <record id="os_env.demo_os_env_tz_use_user_data_user_user" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_tz_mapping_user_data_user_user" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_tz"/>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__tz"/>

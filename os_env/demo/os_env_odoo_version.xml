@@ -10,7 +10,7 @@
             <field name="key">version</field>
         </record>
 
-        <record id="os_env.demo_os_env_odoo_version_use" model="os_env.os_env_use" context="{'add_conversion_script_comment': True}">
+        <record id="os_env.demo_os_env_odoo_version_use" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_odoo_version"/>
             <field name="res_model_id" ref="base.model_ir_config_parameter"/>
             <field name="field_id" ref="base.field_ir_config_parameter__value"/>

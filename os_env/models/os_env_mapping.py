@@ -145,14 +145,14 @@ def _get_id_from_ref(env, field, value):
     return record.id
 
 
-class os_env_use(models.Model):
-    _name = "os_env.os_env_use"
-    _description = "OS Environment Variable Use"
-    _table = "os_env_use"
+class os_env_mapping(models.Model):
+    _name = "os_env.os_env_mapping"
+    _description = "OS Environment Variable Mapping"
+    _table = "os_env_mapping"
     _order = "os_env_id, res_model_id, res_id, field_id"
 
     _unique_use = models.Constraint(
-        "UNIQUE(os_env_id, res_model_id, res_id, field_id)", "Use must be unique!"
+        "UNIQUE(os_env_id, res_model_id, res_id, field_id)", "Mapping must be unique!"
     )
 
     _check_res_id = models.Constraint(
@@ -392,7 +392,7 @@ class os_env_use(models.Model):
                         )
 
                     # Flag apply as success
-                    super(os_env_use, record).write(
+                    super(os_env_mapping, record).write(
                         {
                             "last_apply_success_date": now,
                             "last_apply_error_date": False,
@@ -402,7 +402,7 @@ class os_env_use(models.Model):
 
             except Exception as e:
                 # Flag apply as error
-                super(os_env_use, record).write(
+                super(os_env_mapping, record).write(
                     {
                         "last_apply_error_date": now,
                         "last_apply_error_message": str(e),
@@ -422,7 +422,7 @@ class os_env_use(models.Model):
         if archived_records:
             raise ValidationError(
                 _(
-                    'Cannot apply archived OS environment variable use(s) "%s".',
+                    'Cannot apply archived OS environment variable mapping(s) "%s".',
                     '", "'.join(archived_records.mapped("display_name")),
                 )
             )
@@ -434,7 +434,7 @@ class os_env_use(models.Model):
                     "tag": "display_notification",
                     "params": {
                         "title": _("Error"),
-                        "message": _("Some use application(s) failed"),
+                        "message": _("Some mapping application(s) failed"),
                         "type": "danger",
                         "sticky": True,
                     },
@@ -468,7 +468,7 @@ class os_env_use(models.Model):
             if record.field_id.ttype not in SUPPORTED_TTYPES:
                 raise ValidationError(
                     _(
-                        "Field '%s' is not a valid field type for OS Environment Use. "
+                        "Field '%s' is not a valid field type for OS Environment Mapping. "
                         "Supported types are: %s.",
                         record.field_id.name,
                         ", ".join(SUPPORTED_TTYPES),
