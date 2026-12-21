@@ -82,6 +82,7 @@ class os_env(models.Model):
                     [
                         ("model", "=", self._name),
                         ("res_id", "=", record.id),
+                        ("module", "!=", "__export__"),
                     ],
                     limit=1,
                 )
