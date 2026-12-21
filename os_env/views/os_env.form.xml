@@ -21,7 +21,7 @@
                       <field name="displayed_value"/>
                     </group>
                     <notebook>
-                        <page string="Usages">
+                        <page string="Mappings">
                           <group>
                             <field name="os_env_mapping_ids" nolabel="1" context="{'hide_os_env_id': True}"/>
                           </group>
