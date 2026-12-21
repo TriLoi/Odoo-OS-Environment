@@ -17,7 +17,7 @@
                             <field name="os_env_use_count" widget="statinfo" string="Uses"/>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Not Used" bg_color="text-bg-danger" invisible="os_env_use_ids"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <h1><field name="key"/></h1>
                     </div>

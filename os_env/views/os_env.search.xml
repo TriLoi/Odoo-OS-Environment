@@ -9,6 +9,9 @@
                 <search>
                     <field name="key"/>
                     <group>
+                        <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                    </group>
+                    <group>
                       <filter name="from_code" string="From Code" domain="[('is_from_code', '=', True)]" help="Show only records created from XML files"/>
                       <filter name="custom" string="Custom" domain="[('is_from_code', '=', False)]" help="Show only records created manually or discovered"/>
                     </group>

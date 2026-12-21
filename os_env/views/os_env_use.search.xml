@@ -12,7 +12,13 @@
                     <field name="res_id"/>
                     <field name="field_id"/>
                     <field name="last_apply_error_message"/>
-                    <separator/>
+                    <group>
+                        <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                    </group>
+                    <group invisible="context.get('hide_os_env_id')">
+                        <filter name="parent_active" string="Parent Active" domain="[('os_env_active', '=', True)]"/>
+                        <filter name="parent_archived" string="Parent Archived" domain="[('os_env_active', '=', False)]"/>
+                    </group>
                     <group>
                         <filter name="generic_to_model" string="Generic To Model" domain="[('res_id', '=', False)]" help="Show only records generic to model"/>
                         <filter name="target_record" string="Target Record" domain="[('res_id', '!=', False)]" help="Show only records that target specific record"/>

@@ -12,6 +12,9 @@
                             invisible="not id"/>
                 </header>
                 <sheet>
+                    <field name="os_env_active" invisible="1"/>
+                    <widget name="web_ribbon" title="Parent Archived" bg_color="text-bg-danger" invisible="not active and os_env_active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>
                       <field name="os_env_id" options="{'no_create': True}" invisible="context.get('hide_os_env_id')"/>
                       <field name="res_model_id"/>

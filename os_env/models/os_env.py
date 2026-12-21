@@ -43,6 +43,11 @@ class os_env(models.Model):
         if self.env["ir.config_parameter"].sudo().get_bool("os_env.auto_discover"):
             self._discover_environment_variables()
 
+    active = fields.Boolean(
+        string="Active",
+        default=True,
+    )
+
     key = fields.Char(
         string="Key",
         required=True,
@@ -109,7 +114,7 @@ class os_env(models.Model):
         string="Uses",
     )
 
-    os_env_use_count = fields.Integer(
+    os_env_use_count = fields.Char(
         string="Uses Count",
         compute="_compute_os_env_use_count",
     )
@@ -117,7 +122,16 @@ class os_env(models.Model):
     @api.depends("os_env_use_ids")
     def _compute_os_env_use_count(self):
         for record in self:
-            record.os_env_use_count = len(record.os_env_use_ids)
+            record.os_env_use_count = "0"
+
+            active_uses_count = len(record.os_env_use_ids)
+            if active_uses_count != 0:
+                record.os_env_use_count = "%d / %d" % (
+                    active_uses_count,
+                    self.env["os_env.os_env_use"].search_count(
+                        [("os_env_id", "=", record.id), ("active", "in", [True, False])]
+                    ),
+                )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -144,16 +158,24 @@ class os_env(models.Model):
     @api.model
     def _discover_environment_variables(self):
         """Create an os_env record for each server environment variable that has none yet."""
-        existing = set(self.search([]).mapped("key"))
+        existing = set(self.search([("active", "in", [True, False])]).mapped("key"))
         self.create([{"key": key} for key in sorted(get_initial_environ()) if key not in existing])
 
     def action_apply(self):
+        archived_records = self.filtered_domain([("active", "=", False)])
+        if archived_records:
+            raise ValidationError(
+                _(
+                    'Cannot apply archived OS environment variable(s) "%s".',
+                    '", "'.join(archived_records.mapped("display_name")),
+                )
+            )
         no_use_records = self.filtered_domain([("os_env_use_ids", "=", False)])
         if no_use_records:
             raise ValidationError(
                 _(
                     'No use defined for OS environment variable(s) "%s".',
-                    '", "'.join(no_use_records.mapped("key")),
+                    '", "'.join(no_use_records.mapped("display_name")),
                 )
             )
 

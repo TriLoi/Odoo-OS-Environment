@@ -200,11 +200,22 @@ class os_env_use(models.Model):
         super()._register_hook()
         self.search([]).apply()
 
+    active = fields.Boolean(
+        string="Active",
+        default=True,
+    )
+
     os_env_id = fields.Many2one(
-        string="OS Environment",
+        string="Parent",
         comodel_name="os_env.os_env",
         ondelete="cascade",
         required=True,
+    )
+
+    os_env_active = fields.Boolean(
+        string="Active",
+        related="os_env_id.active",
+        readonly=True,
     )
 
     res_model_id = fields.Many2one(
@@ -301,7 +312,12 @@ class os_env_use(models.Model):
     def apply(self):
         now = fields.Datetime.now()
         for record in self.filtered_domain(
-            [("os_env_id", "!=", False), ("res_model_id", "!=", False)]
+            [
+                ("os_env_id.active", "=", True),
+                ("active", "=", True),
+                ("os_env_id", "!=", False),
+                ("res_model_id", "!=", False),
+            ]
         ):
             try:
                 with self.env.cr.savepoint():
@@ -388,6 +404,22 @@ class os_env_use(models.Model):
                 )
 
     def action_apply(self):
+        archived_parent_records = self.filtered_domain([("os_env_id.active", "=", False)])
+        if archived_parent_records:
+            raise ValidationError(
+                _(
+                    'Cannot apply archived OS environment variable(s) "%s".',
+                    '", "'.join(archived_parent_records.mapped("os_env_id.display_name")),
+                )
+            )
+        archived_records = self.filtered_domain([("active", "=", False)])
+        if archived_records:
+            raise ValidationError(
+                _(
+                    'Cannot apply archived OS environment variable use(s) "%s".',
+                    '", "'.join(archived_records.mapped("display_name")),
+                )
+            )
         self.apply()
         for record in self:
             if record.last_apply_error_date:
