@@ -171,21 +171,21 @@ class os_env(models.Model):
                     '", "'.join(archived_records.mapped("display_name")),
                 )
             )
-        no_use_records = self.filtered_domain([("os_env_mapping_ids", "=", False)])
-        if no_use_records:
+        no_mapping_records = self.filtered_domain([("os_env_mapping_ids", "=", False)])
+        if no_mapping_records:
             raise ValidationError(
                 _(
                     'No mapping defined for OS environment variable(s) "%s".',
-                    '", "'.join(no_use_records.mapped("display_name")),
+                    '", "'.join(no_mapping_records.mapped("display_name")),
                 )
             )
 
-        uses = self.mapped("os_env_mapping_ids")
-        uses.apply()
+        mappings = self.mapped("os_env_mapping_ids")
+        mappings.apply()
 
-        # Check use apply error
-        for use in uses:
-            if use.last_apply_error_date:
+        # Check mapping apply error
+        for mapping in mappings:
+            if mapping.last_apply_error_date:
                 return {
                     "type": "ir.actions.client",
                     "tag": "display_notification",

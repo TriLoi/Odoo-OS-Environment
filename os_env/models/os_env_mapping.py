@@ -151,7 +151,7 @@ class os_env_mapping(models.Model):
     _table = "os_env_mapping"
     _order = "os_env_id, res_model_id, res_id, field_id"
 
-    _unique_use = models.Constraint(
+    _unique_mapping = models.Constraint(
         "UNIQUE(os_env_id, res_model_id, res_id, field_id)", "Mapping must be unique!"
     )
 
@@ -371,7 +371,7 @@ class os_env_mapping(models.Model):
                         raise UserError(_('No "result" set in the script.'))
 
                     if namespace["result"] is not None and not record.res_id:
-                        raise UserError(_('"result" set in the script.'))
+                        raise UserError(_('"result" must not be set when no record is linked.'))
 
                     # Get and update the record
                     if record.res_id:

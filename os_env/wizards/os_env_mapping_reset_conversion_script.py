@@ -1,7 +1,7 @@
 from odoo import api, fields, models
 
 
-class os_env_mapping_reset_convertion_script(models.TransientModel):
+class os_env_mapping_reset_conversion_script(models.TransientModel):
     _name = "os_env.os_env_mapping_reset_conversion_script"
     _description = "OS Environment Variable Mapping Reset Conversion Script Wizard"
     _table = "os_env_mapping_reset_conversion_script"
@@ -28,10 +28,10 @@ class os_env_mapping_reset_convertion_script(models.TransientModel):
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
         # The client only asks for the fields of the view, so read the context key directly.
-        use_id = self.env.context.get("default_os_env_mapping_id")
-        if use_id:
-            use = self.env["os_env.os_env_mapping"].browse(use_id)
-            res["new_conversion_script"] = use.default_conversion_script
+        mapping_id = self.env.context.get("default_os_env_mapping_id")
+        if mapping_id:
+            mapping = self.env["os_env.os_env_mapping"].browse(mapping_id)
+            res["new_conversion_script"] = mapping.default_conversion_script
         return res
 
     def action_save(self):
