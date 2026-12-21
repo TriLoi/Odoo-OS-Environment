@@ -297,6 +297,10 @@ class os_env_use(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if vals.get("conversion_script") and self.env.context.get(
+                "add_conversion_script_comment"
+            ):
+                vals["conversion_script"] = _default_script(False) + vals.get("conversion_script")
             if vals.get("field_id") and not vals.get("conversion_script"):
                 ttype = self.env["ir.model.fields"].browse(vals["field_id"]).ttype
                 vals["conversion_script"] = _default_script(ttype)
@@ -305,6 +309,8 @@ class os_env_use(models.Model):
         return records
 
     def write(self, vals):
+        if vals.get("conversion_script") and self.env.context.get("add_conversion_script_comment"):
+            vals["conversion_script"] = _default_script(False) + vals.get("conversion_script")
         res = super().write(vals)
         self.apply()
         return res
