@@ -71,7 +71,7 @@
           OS Environment Variable
         </div>
         <div class="small text-body lh-base text-nowrap">
-          Read value from the Odoo server
+          Read value from the server environment
         </div>
       </div>
       <div class="bg-dark" style="position:absolute; left:130px; top:64px; width:1px; height:208px"></div>
@@ -311,7 +311,7 @@
     <img class="d-block mx-auto mt-3 w-75 border rounded-3 mb-3" src="/os_env/static/description/screenshot_auto_discover_screen.png"
       alt="Settings screen with the auto-discover option"/>
     <p class="m-0 text-body lh-base">
-      A variable you create in code with the same key replaces the one created automatically.
+      A variable you create in code with the same key replaces the one created automatically. Automatic variables are secret by default and include every variable of the server process, such as <code>PATH</code> or <code>HOME</code>.
     </p>
   </div>
   <div class="text-center mt-5 mb-4 ms-1">
@@ -323,8 +323,8 @@
         Odoo 20.0. Depends on <code>base</code> and <code>base_setup</code>.
       </li>
       <li>
-        On Linux, the variables are read from the initial environment of the process, before Odoo overwrites
-        <code>TZ</code> with <code>UTC</code> at startup, so <code>TZ</code> keeps the value of the server.
+        On Linux, the variables are read from the environment the server process was started with. Odoo sets
+        <code>TZ</code> to <code>UTC</code> at startup, so the module reads the initial value instead: <code>TZ</code> keeps the server's timezone.
       </li>
       <li>
         Conversion scripts run in Odoo's sandbox (<code>safe_eval</code>).
