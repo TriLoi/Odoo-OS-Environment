@@ -125,13 +125,13 @@ class os_env(models.Model):
         for record in self:
             record.os_env_use_count = "0"
 
-            active_uses_count = len(record.os_env_use_ids)
-            if active_uses_count != 0:
+            uses_count = self.env["os_env.os_env_use"].search_count(
+                [("os_env_id", "=", record.id), ("active", "in", [True, False])]
+            )
+            if uses_count != 0:
                 record.os_env_use_count = "%d / %d" % (
-                    active_uses_count,
-                    self.env["os_env.os_env_use"].search_count(
-                        [("os_env_id", "=", record.id), ("active", "in", [True, False])]
-                    ),
+                    len(record.os_env_use_ids),
+                    uses_count,
                 )
 
     @api.model_create_multi
