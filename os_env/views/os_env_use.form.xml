@@ -7,10 +7,6 @@
           <field name="priority">16</field>
           <field name="arch" type="xml">
               <form disable_autofocus="1">
-                <header>
-                    <button name="action_apply" type="object" string="Apply" class="btn-secondary"
-                            invisible="not id"/>
-                </header>
                 <sheet>
                     <field name="os_env_active" invisible="1"/>
                     <widget name="web_ribbon" title="Parent Archived" bg_color="text-bg-danger" invisible="not active or os_env_active"/>

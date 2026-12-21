@@ -7,10 +7,6 @@
           <field name="priority">16</field>
           <field name="arch" type="xml">
               <form disable_autofocus="1">
-                <header>
-                    <button name="action_apply" type="object" string="Apply" class="btn-secondary"
-                            invisible="not os_env_use_ids"/>
-                </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="%(os_env.views_os_env_act_uses)d" type="action" class="oe_stat_button" icon="tune">
