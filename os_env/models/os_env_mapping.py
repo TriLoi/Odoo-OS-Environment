@@ -281,7 +281,7 @@ class os_env_mapping(models.Model):
 
     default_value = fields.Char(
         string="Default Value",
-        help="If the targeted environment variable value isn't exist, this value is given instead",
+        help="Used when the environment variable is not defined on the server.",
     )
 
     last_apply_success_date = fields.Datetime(
@@ -334,7 +334,7 @@ class os_env_mapping(models.Model):
             try:
                 with self.env.cr.savepoint():
                     # Execute the conversion code
-                    raw = environ.get(record.os_env_id.key, record.default_value)
+                    raw = environ.get(record.os_env_id.key, record.default_value or "")
                     try:
                         namespace = {
                             "value": raw,

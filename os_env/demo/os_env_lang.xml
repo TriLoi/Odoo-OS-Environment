@@ -75,7 +75,8 @@ wiz.lang_install()</field>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__lang"/>
             <field name="res_id" ref="base.user_root"/>
-            <field name="default_value">en_US.UTF-8</field><field name="conversion_script">result = value.split(".", 1)[0]</field>
+            <field name="default_value">en_US.UTF-8</field>
+            <field name="conversion_script">result = value.split(".", 1)[0]</field>
         </record>
     </data>
 </odoo>
