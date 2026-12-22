@@ -8,9 +8,7 @@
     </p>
   </div>
   <p class="mt-4 mb-0 mx-auto text-center text-body lh-base w-100">
-    The same code can run on several servers: a test server in another timezone, a server with a different language.
-    <b>OS Environment</b> reads these values from the environment of the Odoo server and writes them into the fields
-    you choose.
+    Your code stays the same, but your servers do not. The test server calls a sandbox payment API, production calls the real one, and a staging server points to another partner's endpoint. Each country's server also has its own language and timezone. With <b>OS Environment</b>, every server declares its own values in its environment, and Odoo writes them into the right fields when it starts and whenever a record is saved. No more branches per environment in your code, and no more values edited by hand in each database.
   </p>
   <div class="text-center mt-5 mb-4 ms-1">
     <span class="h1 fw-bolder text-primary align-middle">Key features</span>
@@ -25,8 +23,8 @@
           <span class="h3 m-0 fw-bolder text-primary">Conversion script</span>
         </div>
         <p class="m-0 small text-body lh-base">
-          A Python script that turns the raw value into an Odoo value, or runs an action.
-        </p>
+    Turn any raw text value into exactly what your field expects: a date, a number, a boolean, a related record or a JSON structure. Python gives you the full power to clean, split or compute what you need, or to run an action.
+  </p>
       </div>
     </div>
     <div class="col-12 col-md-4 p-2">
@@ -38,8 +36,8 @@
           <span class="h3 m-0 fw-bolder text-primary">Apply</span>
         </div>
         <p class="m-0 small text-body lh-base">
-          Runs the script on save, at server start, or on click on the Apply button.
-        </p>
+    Your mappings run on save, at server start, or with one click on Apply. Each mapping keeps its last result, so you always know what was written, and when.
+  </p>
       </div>
     </div>
     <div class="col-12 col-md-4 p-2">
@@ -51,8 +49,8 @@
           <span class="h3 m-0 fw-bolder text-primary">Auto-discover</span>
         </div>
         <p class="m-0 small text-body lh-base">
-          Creates a variable for each server environment variable that has none yet.
-        </p>
+    Turn on one option and every variable your server exposes becomes ready to use in Odoo. Start mapping in seconds, instead of typing each key by hand.
+  </p>
       </div>
     </div>
   </div>
@@ -60,7 +58,7 @@
     <span class="h1 fw-bolder text-primary align-middle">How it works</span>
   </div>
   <p class="mt-3 mb-0 text-body lh-base">
-    One server environment variable can feed several mappings, each linked to an Odoo record or to a whole model:
+    One environment variable can feed as many mappings as you need: update one field on a specific record, or run an action on a whole model. Here is what that looks like:
   </p>
   <div class="mw-100 mt-3 mb-0 mx-auto d-flex flex-column justify-content-center border bg-light rounded-3 p-4"
     style="width:600px">
@@ -108,7 +106,7 @@
     </div>
   </div>
   <p class="mt-3 mb-0 text-body lh-base">
-    Environment variables and mappings are records in Odoo:
+    Everything lives in Odoo as regular records, so you can search, filter and audit them like any other data:
   </p>
   <ul class="text-body lh-base">
     <li>
@@ -129,8 +127,8 @@
         <img class="d-block w-100 border rounded-3" src="/os_env/static/description/screenshot_menu_and_option.png?version=3"
           alt="Technical menu with OS Environment under Parameters" />
         <p class="text-center mt-2 mb-0 small text-body">
-           Configure them in <b>Settings &gt; Technical &gt; Parameters &gt; OS Environment</b>.
-        </p>
+    Head to Settings &gt; Technical &gt; Parameters &gt; OS Environment to see every variable and mapping in one place, and to create the ones you need.
+  </p>
       </div>
     </div>
     <div class="row g-0 mx-n2">
@@ -142,8 +140,8 @@
             <span class="h3 m-0 fw-bolder text-primary">Declare</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            Create an environment variable with its key.
-          </p>
+    Give the variable its key, the name your server already uses. Its value is never typed into the database: it comes straight from the server environment.
+  </p>
         </div>
       </div>
       <div class="col-12 col-md-4 p-2">
@@ -154,9 +152,8 @@
             <span class="h3 m-0 fw-bolder text-primary">Map</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            Create a mapping that links the variable to a field of a record to update it,
-            or to a whole model to run an action.
-          </p>
+    Connect the variable to exactly what it should drive: a field on a record, to keep it up to date, or a whole model, to trigger an action. One variable, as many mappings as you need.
+  </p>
         </div>
       </div>
       <div class="col-12 col-md-4 p-2">
@@ -167,8 +164,8 @@
             <span class="h3 m-0 fw-bolder text-primary">Apply</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            Apply the mapping to update the targeted field of the record, or to run the action.
-          </p>
+    Save, restart the server or click Apply: your mapping runs and updates the targeted field, or fires the action, in one go.
+  </p>
         </div>
       </div>
       <div class="col-12 col-md-4 p-2">
@@ -179,8 +176,8 @@
             <span class="h3 m-0 fw-bolder text-primary">Verify</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            Check the date of the last successful application or the last error message to improve your script.
-          </p>
+    Every mapping remembers its last successful run and its last error message. Spot a problem in seconds, and fix your script with confidence.
+  </p>
         </div>
       </div>
       <div class="col-12 col-md-4 p-2">
@@ -191,8 +188,8 @@
             <span class="h3 m-0 fw-bolder text-primary">Archive</span>
           </div>
           <p class="m-0 small text-body lh-base">
-            Archive OS Environment Variables or their mappings to stop applying them.
-          </p>
+    Retire a variable or a mapping at any time by archiving it. Nothing is deleted, and archived mappings simply stop running.
+  </p>
         </div>
       </div>
     </div>
@@ -205,9 +202,8 @@
     <div class="row g-0 mx-n3">
       <div class="col-12 col-md-6 px-3 d-flex flex-column justify-content-center">
         <p class="mt-3 mb-0 text-body lh-base">
-          Variables created from the interface are always secret: their value is displayed as <code>********</code> in the form.
-          A public variable, which can only be created from code, displays its value in plain text.
-        </p>
+    Creating a variable from the interface takes seconds, and its value stays protected: it is always secret, shown as <code>********</code> in the form. Public variables, which show their value in plain text, are reserved for code.
+  </p>
       </div>
       <div class="col-12 col-md-6 px-3">
         <img class="d-block w-100 border rounded-3" src="/os_env/static/description/screenshot_declare_form.png?version=4"
@@ -231,13 +227,11 @@
       </div>
       <div class="col-12 col-md-6 px-3 d-flex flex-column justify-content-center">
         <p class="m-0 text-body lh-base">
-          You can also declare a variable in an XML data file.
-        </p>
+    Prefer code? Declare your variables in an XML data file, next to your module. They travel with your code, install automatically, and follow every deployment.
+  </p>
         <p class="mt-3 mb-0 text-body lh-base">
-          The value is not written in the file: it is read from the server environment.
-          <br/>
-          Variables created from code cannot be edited from the interface.
-        </p>
+    The file only holds the key and its settings, never the value, which each server reads from its own environment. Variables created from code are also protected from accidental edits in the interface.
+  </p>
       </div>
     </div>
   </div>
@@ -248,10 +242,8 @@
     <div class="col-12 col-md-6 px-3">
       <div class="h2 text-center fw-bolder text-primary mt-md-4 mb-2">Mapping on record</div>
       <p class="text-center small text-body lh-base mb-3">
-        Linked to one field of one record.
-        <br />
-        The value is written to that field.
-      </p>
+    Target one field of one record. The value is converted and written straight into that field, which is perfect for a per-server setting such as an API endpoint.
+  </p>
       <div class="mb-4 d-flex flex-column border bg-light rounded-3 p-4 mx-auto"
         style="width:300px; height:380px">
         <div class="mb-0 mx-auto w-100">
@@ -279,10 +271,8 @@
     <div class="col-12 col-md-6 px-3 border-start">
       <div class="h2 text-center fw-bolder text-primary mt-4 mb-2">Mapping on model</div>
       <p class="text-center small text-body lh-base mb-3">
-        Linked to a whole model.
-        <br/>
-        An action runs on the model.
-      </p>
+    Target a whole model. The script runs an action on it, which is ideal to trigger a synchronisation or a job when the server starts.
+  </p>
       <div class="mb-4 d-flex flex-column justify-content-center border bg-light rounded-3 p-4 mx-auto"
         style="width:300px; height:380px">
         <div class="mb-0 mx-auto w-100">
@@ -306,13 +296,13 @@
   </div>
   <div class="mb-3">
     <p class="m-0 text-body lh-base">
-      Enable the option in <b>General Settings</b> to create automatically a variable for each variable of the server:
-    </p>
+    Switch on this option in General Settings and Odoo creates a variable for every environment variable of the server, so you can start mapping right away:
+  </p>
     <img class="d-block mx-auto mt-3 w-75 border rounded-3 mb-3" src="/os_env/static/description/screenshot_auto_discover_screen.png?version=3"
       alt="Settings screen with the auto-discover option"/>
     <p class="m-0 text-body lh-base">
-      A variable you create in code with the same key replaces the one created automatically. Automatic variables are secret by default and include every variable of the server process, such as <code>PATH</code> or <code>HOME</code>.
-    </p>
+    Need other settings for one of them? Declare it in code with the same key and it replaces the automatic one. Automatic variables are secret by default, and they include every variable of the server process, such as <code>PATH</code> or <code>HOME</code>, so you can pick exactly what you need.
+  </p>
   </div>
   <div class="text-center mt-5 mb-4 ms-1">
     <span class="h1 fw-bolder text-primary align-middle">Technical notes</span>
