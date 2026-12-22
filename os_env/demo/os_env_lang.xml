@@ -9,6 +9,7 @@
         <record id="os_env.demo_os_env_lang_mapping_install_lang" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">
             <field name="os_env_id" ref="os_env.demo_os_env_lang"/>
             <field name="res_model_id" ref="base.model_base_language_install"/>
+            <field name="default_value">en_US.UTF-8</field>
             <field name="conversion_script">code = value.split(".", 1)[0]
 lang = env['res.lang'].with_context(active_test=False).search([('code', '=', code)])
 wiz = model.create({'lang_ids': [(6, 0, lang.ids)]})
@@ -20,6 +21,7 @@ wiz.lang_install()</field>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__lang"/>
             <field name="res_id" ref="base.demo_user0"/>
+            <field name="default_value">en_US.UTF-8</field>
             <field name="conversion_script">result = value.split(".", 1)[0]</field>
         </record>
 
@@ -28,6 +30,7 @@ wiz.lang_install()</field>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__lang"/>
             <field name="res_id" ref="base.public_user"/>
+            <field name="default_value">en_US.UTF-8</field>
             <field name="conversion_script">result = value.split(".", 1)[0]</field>
         </record>
 
@@ -36,6 +39,7 @@ wiz.lang_install()</field>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__lang"/>
             <field name="res_id" ref="base.template_portal_user_id"/>
+            <field name="default_value">en_US.UTF-8</field>
             <field name="conversion_script">result = value.split(".", 1)[0]</field>
         </record>
 
@@ -44,6 +48,7 @@ wiz.lang_install()</field>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__lang"/>
             <field name="res_id" ref="base.user_admin"/>
+            <field name="default_value">en_US.UTF-8</field>
             <field name="conversion_script">result = value.split(".", 1)[0]</field>
         </record>
 
@@ -52,6 +57,7 @@ wiz.lang_install()</field>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__lang"/>
             <field name="res_id" ref="base.user_demo"/>
+            <field name="default_value">en_US.UTF-8</field>
             <field name="conversion_script">result = value.split(".", 1)[0]</field>
         </record>
 
@@ -60,6 +66,7 @@ wiz.lang_install()</field>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__lang"/>
             <field name="res_id" ref="base.user_light"/>
+            <field name="default_value">en_US.UTF-8</field>
             <field name="conversion_script">result = value.split(".", 1)[0]</field>
         </record>
 
@@ -68,7 +75,7 @@ wiz.lang_install()</field>
             <field name="res_model_id" ref="base.model_res_users"/>
             <field name="field_id" ref="base.field_res_users__lang"/>
             <field name="res_id" ref="base.user_root"/>
-            <field name="conversion_script">result = value.split(".", 1)[0]</field>
+            <field name="default_value">en_US.UTF-8</field><field name="conversion_script">result = value.split(".", 1)[0]</field>
         </record>
 
         <record id="os_env.demo_os_env_lang_mapping_user_data_user_manager" model="os_env.os_env_mapping" context="{'add_conversion_script_comment': True}">

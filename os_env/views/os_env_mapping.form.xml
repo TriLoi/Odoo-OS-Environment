@@ -18,6 +18,9 @@
                       <field name="res_id"/>
                       <field name="field_id" invisible="not res_id"/>
                     </group>
+                    <group>
+                      <field name="default_value"/>
+                    </group>
                     <notebook>
                       <page string="Conversion Script">
                         <group string="Script">

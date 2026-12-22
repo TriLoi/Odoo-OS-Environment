@@ -279,6 +279,11 @@ class os_env_mapping(models.Model):
         for record in self:
             record.default_conversion_script = _default_script(record.field_id.ttype)
 
+    default_value = fields.Char(
+        string="Default Value",
+        help="If the targeted environment variable value isn't exist, this value is given instead",
+    )
+
     last_apply_success_date = fields.Datetime(
         string="Last Success Application",
         readonly=True,
@@ -317,6 +322,7 @@ class os_env_mapping(models.Model):
 
     def apply(self):
         now = fields.Datetime.now()
+        environ = get_initial_environ()
         for record in self.filtered_domain(
             [
                 ("os_env_id.active", "=", True),
@@ -328,8 +334,8 @@ class os_env_mapping(models.Model):
             try:
                 with self.env.cr.savepoint():
                     # Execute the conversion code
+                    raw = environ.get(record.os_env_id.key, record.default_value)
                     try:
-                        raw = get_initial_environ().get(record.os_env_id.key, "")
                         namespace = {
                             "value": raw,
                             "result": None,

@@ -13,6 +13,7 @@
                     <field name="res_model_id"/>
                     <field name="res_id"/>
                     <field name="field_id"/>
+                    <field name="default_value" optional="hide"/>
                     <field name="last_apply_success_date" optional="show"/>
                     <field name="last_apply_error_date" optional="hide"/>
                     <field name="last_apply_error_message" optional="hide"/>
