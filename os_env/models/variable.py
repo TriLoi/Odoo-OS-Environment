@@ -24,10 +24,10 @@ def get_initial_environ():
     return environ
 
 
-class os_env(models.Model):
-    _name = "os_env.os_env"
+class variable(models.Model):
+    _name = "os_env.variable"
     _description = "OS Environment Variable"
-    _table = "os_env"
+    _table = "os_env_variable"
     _order = "key"
 
     _unique_key = models.Constraint("UNIQUE(key)", "Key must be unique!")
@@ -109,28 +109,28 @@ class os_env(models.Model):
         ]
         return [("id", "in", matching)]
 
-    os_env_mapping_ids = fields.One2many(
-        comodel_name="os_env.os_env_mapping",
-        inverse_name="os_env_id",
+    variable_mapping_ids = fields.One2many(
+        comodel_name="os_env.variable_mapping",
+        inverse_name="variable_id",
         string="Mappings",
     )
 
-    os_env_mapping_count = fields.Char(
+    variable_mapping_count = fields.Char(
         string="Mappings Count",
-        compute="_compute_os_env_mapping_count",
+        compute="_compute_variable_mapping_count",
     )
 
-    @api.depends("os_env_mapping_ids")
-    def _compute_os_env_mapping_count(self):
+    @api.depends("variable_mapping_ids")
+    def _compute_variable_mapping_count(self):
         for record in self:
-            record.os_env_mapping_count = "0"
+            record.variable_mapping_count = "0"
 
-            uses_count = self.env["os_env.os_env_mapping"].search_count(
-                [("os_env_id", "=", record.id), ("active", "in", [True, False])]
+            uses_count = self.env["os_env.variable_mapping"].search_count(
+                [("variable_id", "=", record.id), ("active", "in", [True, False])]
             )
             if uses_count != 0:
-                record.os_env_mapping_count = "%d / %d" % (
-                    len(record.os_env_mapping_ids),
+                record.variable_mapping_count = "%d / %d" % (
+                    len(record.variable_mapping_ids),
                     uses_count,
                 )
 
@@ -153,7 +153,7 @@ class os_env(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        self.mapped("os_env_mapping_ids").apply()
+        self.mapped("variable_mapping_ids").apply()
         return res
 
     @api.model
@@ -171,7 +171,7 @@ class os_env(models.Model):
                     '", "'.join(archived_records.mapped("display_name")),
                 )
             )
-        no_mapping_records = self.filtered_domain([("os_env_mapping_ids", "=", False)])
+        no_mapping_records = self.filtered_domain([("variable_mapping_ids", "=", False)])
         if no_mapping_records:
             raise ValidationError(
                 _(
@@ -180,7 +180,7 @@ class os_env(models.Model):
                 )
             )
 
-        mappings = self.mapped("os_env_mapping_ids")
+        mappings = self.mapped("variable_mapping_ids")
         mappings.apply()
 
         # Check mapping apply error

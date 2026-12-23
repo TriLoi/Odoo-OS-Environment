@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-      <record model="ir.ui.view" id="os_env.views_os_env_mapping_form">
+      <record model="ir.ui.view" id="os_env.views_variable_mapping_form">
           <field name="name">OS Environment Variable Mapping Form View</field>
-          <field name="model">os_env.os_env_mapping</field>
+          <field name="model">os_env.variable_mapping</field>
           <field name="priority">16</field>
           <field name="arch" type="xml">
               <form disable_autofocus="1">
                 <sheet>
-                    <field name="os_env_active" invisible="1"/>
-                    <widget name="web_ribbon" title="Parent Archived" bg_color="text-bg-danger" invisible="not active or os_env_active"/>
+                    <field name="variable_active" invisible="1"/>
+                    <widget name="web_ribbon" title="Parent Archived" bg_color="text-bg-danger" invisible="not active or variable_active"/>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>
-                      <field name="os_env_id" options="{'no_create': True}" invisible="context.get('hide_os_env_id')"/>
+                      <field name="variable_id" options="{'no_create': True}" invisible="context.get('hide_variable_id')"/>
                       <field name="res_model_id"/>
                       <field name="res_model" invisible="1"/>
                       <field name="res_id"/>

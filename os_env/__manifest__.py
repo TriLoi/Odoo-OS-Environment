@@ -21,26 +21,26 @@ This module allows to define OS environment variables and their mappings in Odoo
     'data': [
         'security/roles_role_administrator.xml',
 
-        'views/os_env.act.xml',
-        'views/os_env.form.xml',
-        'views/os_env.list.xml',
-        'views/os_env.search.xml',
-        'views/os_env_mapping.act.xml',
-        'views/os_env_mapping.form.xml',
-        'views/os_env_mapping.list.xml',
-        'views/os_env_mapping.search.xml',
+        'views/variable.act.xml',
+        'views/variable.form.xml',
+        'views/variable.list.xml',
+        'views/variable.search.xml',
+        'views/variable_mapping.act.xml',
+        'views/variable_mapping.form.xml',
+        'views/variable_mapping.list.xml',
+        'views/variable_mapping.search.xml',
         'views/res_config_settings.xml',
 
-        'wizards/os_env_mapping_reset_conversion_script.xml',
+        'wizards/variable_mapping_reset_conversion_script.xml',
 
         'navigation/settings_technical_parameters_os_environment.xml',
         'navigation/settings_technical_parameters_os_environment_mappings.xml',
     ],
 
     'demo': [
-        'demo/os_env_odoo_version.xml',
-        'demo/os_env_lang.xml',
-        'demo/os_env_tz.xml',
+        'demo/variable_odoo_version.xml',
+        'demo/variable_lang.xml',
+        'demo/variable_tz.xml',
     ],
 
     'installable': True,

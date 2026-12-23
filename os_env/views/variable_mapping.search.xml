@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <record model="ir.ui.view" id="os_env.views_os_env_mapping_search">
+        <record model="ir.ui.view" id="os_env.views_variable_mapping_search">
             <field name="name">OS Environment Variable Mapping Search View</field>
-            <field name="model">os_env.os_env_mapping</field>
+            <field name="model">os_env.variable_mapping</field>
             <field name="priority">16</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="os_env_id" invisible="context.get('hide_os_env_id')"/>
+                    <field name="variable_id" invisible="context.get('hide_variable_id')"/>
                     <field name="res_model_id"/>
                     <field name="res_id"/>
                     <field name="field_id"/>
@@ -15,9 +15,9 @@
                     <group>
                         <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
                     </group>
-                    <group invisible="context.get('hide_os_env_id')">
-                        <filter name="parent_active" string="Parent Active" domain="[('os_env_active', '=', True)]"/>
-                        <filter name="parent_archived" string="Parent Archived" domain="[('os_env_active', '=', False)]"/>
+                    <group invisible="context.get('hide_variable_id')">
+                        <filter name="parent_active" string="Parent Active" domain="[('variable_active', '=', True)]"/>
+                        <filter name="parent_archived" string="Parent Archived" domain="[('variable_active', '=', False)]"/>
                     </group>
                     <group>
                         <filter name="generic_to_model" string="Generic To Model" domain="[('res_id', '=', False)]" help="Show only records generic to model"/>
@@ -29,7 +29,7 @@
                         <filter name="last_apply_failed" string="Apply Failed" domain="[('last_apply_success_date', '=', False), ('last_apply_error_date', '!=', False)]" help="Show only records whose apply has failed and never succeeded"/>
                         <filter name="applied" string="Applied" domain="[('last_apply_success_date', '!=', False), ('last_apply_error_date', '=', False)]" help="Show only records whose last apply succeeded"/>
                     </group>
-                    <filter name="group_os_env_id" string="Parents" context="{'group_by': 'os_env_id'}" invisible="context.get('hide_os_env_id')"/>
+                    <filter name="group_variable_id" string="Parents" context="{'group_by': 'variable_id'}" invisible="context.get('hide_variable_id')"/>
                     <filter name="group_res_model_id" string="Models" context="{'group_by': 'res_model_id'}"/>
                     <filter name="group_res_id" string="Records" context="{'group_by': 'res_id'}"/>
                     <filter name="group_field_id" string="Fields" context="{'group_by': 'field_id'}"/>

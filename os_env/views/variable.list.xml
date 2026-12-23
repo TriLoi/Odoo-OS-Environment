@@ -3,18 +3,18 @@
     <data>
         <record model="ir.ui.view" id="os_env.views_os_env_list">
             <field name="name">OS Environment Variable List View</field>
-            <field name="model">os_env.os_env</field>
+            <field name="model">os_env.variable</field>
             <field name="priority">16</field>
             <field name="arch" type="xml">
                 <list
                     decoration-danger="not displayed_value"
-                    decoration-muted="displayed_value and not os_env_mapping_ids"
-                    decoration-it="displayed_value and not os_env_mapping_ids"
+                    decoration-muted="displayed_value and not variable_mapping_ids"
+                    decoration-it="displayed_value and not variable_mapping_ids"
                 >
                     <field name="key"/>
                     <field name="displayed_value" optional="show"/>
                     <field name="is_value_secret" optional="hide"/>
-                    <field name="os_env_mapping_count" optional="show"/>
+                    <field name="variable_mapping_count" optional="show"/>
                 </list>
             </field>
         </record>

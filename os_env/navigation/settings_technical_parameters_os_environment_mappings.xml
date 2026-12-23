@@ -3,7 +3,7 @@
     <data>
         <record model="ir.actions.act_window" id="os_env.navigation_settings_technical_parameters_os_environment_mappings_act">
             <field name="name">OS Environment Variable Mappings</field>
-            <field name="res_model">os_env.os_env_mapping</field>
+            <field name="res_model">os_env.variable_mapping</field>
             <field name="view_mode">list,form</field>
             <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
             <field name="context">{'default_filter_group_key': True}</field>

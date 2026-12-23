@@ -1,28 +1,28 @@
 <odoo>
     <data>
-        <record id="os_env.security_roles_role_administrator_access_os_env" model="ir.access">
+        <record id="os_env.security_roles_role_administrator_access_variable" model="ir.access">
             <field name="name">OS Environment Administrator Access</field>
             <field name="group_id" ref="base.group_system"/>
-            <field name="model_id" ref="os_env.model_os_env_os_env"/>
+            <field name="model_id" ref="os_env.model_os_env_variable"/>
             <field name="operation">r</field>
         </record>
-        <record id="os_env.security_roles_role_administrator_access_os_env_personnalized" model="ir.access">
+        <record id="os_env.security_roles_role_administrator_access_variable_personnalized" model="ir.access">
             <field name="name">Custom OS Environment Administrator Access</field>
             <field name="group_id" ref="base.group_system"/>
-            <field name="model_id" ref="os_env.model_os_env_os_env"/>
+            <field name="model_id" ref="os_env.model_os_env_variable"/>
             <field name="operation">crud</field>
             <field name="domain">[("is_from_code", "=", False), ("is_value_secret", "=", True)]</field>
         </record>
-        <record id="os_env.security_roles_role_administrator_access_os_env_mapping" model="ir.access">
+        <record id="os_env.security_roles_role_administrator_access_variable_mapping" model="ir.access">
             <field name="name">OS Environment Mapping Administrator Access</field>
             <field name="group_id" ref="base.group_system"/>
-            <field name="model_id" ref="os_env.model_os_env_os_env_mapping"/>
+            <field name="model_id" ref="os_env.model_os_env_variable_mapping"/>
             <field name="operation">crud</field>
         </record>
-        <record id="os_env.security_roles_role_administrator_access_os_env_mapping_reset_conversion_script" model="ir.access">
+        <record id="os_env.security_roles_role_administrator_access_variable_mapping_reset_conversion_script" model="ir.access">
             <field name="name">OS Environment Mapping Reset Conversion Script Administrator Access</field>
             <field name="group_id" ref="base.group_system"/>
-            <field name="model_id" ref="os_env.model_os_env_os_env_mapping_reset_conversion_script"/>
+            <field name="model_id" ref="os_env.model_os_env_variable_mapping_reset_conversion_script"/>
             <field name="operation">crud</field>
         </record>
     </data>

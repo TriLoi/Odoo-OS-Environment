@@ -6,7 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.safe_eval import safe_eval
 
-from .os_env import get_initial_environ
+from .variable import get_initial_environ
 
 _logger = logging.getLogger(__name__)
 
@@ -145,14 +145,14 @@ def _get_id_from_ref(env, field, value):
     return record.id
 
 
-class os_env_mapping(models.Model):
-    _name = "os_env.os_env_mapping"
+class variable_mapping(models.Model):
+    _name = "os_env.variable_mapping"
     _description = "OS Environment Variable Mapping"
-    _table = "os_env_mapping"
+    _table = "os_env_variable_mapping"
     _order = "sequence asc"
 
     _unique_mapping = models.Constraint(
-        "UNIQUE(os_env_id, res_model_id, res_id, field_id)", "Mapping must be unique!"
+        "UNIQUE(variable_id, res_model_id, res_id, field_id)", "Mapping must be unique!"
     )
 
     _check_res_id = models.Constraint(
@@ -187,11 +187,11 @@ class os_env_mapping(models.Model):
         "Apply error malformated!",
     )
 
-    @api.depends("os_env_id", "res_model_id", "res_id", "field_id")
+    @api.depends("variable_id", "res_model_id", "res_id", "field_id")
     def _compute_display_name(self):
         for record in self:
             record.display_name = "%s -> %s%s" % (
-                record.os_env_id.display_name,
+                record.variable_id.display_name,
                 record.res_model_id.model,
                 "(%d).%s" % (record.res_id, record.field_id.name) if record.res_id else "",
             )
@@ -210,16 +210,16 @@ class os_env_mapping(models.Model):
         default=1,
     )
 
-    os_env_id = fields.Many2one(
+    variable_id = fields.Many2one(
         string="Parent",
-        comodel_name="os_env.os_env",
+        comodel_name="os_env.variable",
         ondelete="cascade",
         required=True,
     )
 
-    os_env_active = fields.Boolean(
+    variable_active = fields.Boolean(
         string="Active",
-        related="os_env_id.active",
+        related="variable_id.active",
         readonly=True,
     )
 
@@ -330,16 +330,16 @@ class os_env_mapping(models.Model):
         environ = get_initial_environ()
         for record in self.filtered_domain(
             [
-                ("os_env_id.active", "=", True),
+                ("variable_id.active", "=", True),
                 ("active", "=", True),
-                ("os_env_id", "!=", False),
+                ("variable_id", "!=", False),
                 ("res_model_id", "!=", False),
             ]
         ):
             try:
                 with self.env.cr.savepoint():
                     # Execute the conversion code
-                    raw = environ.get(record.os_env_id.key, record.default_value or "")
+                    raw = environ.get(record.variable_id.key, record.default_value or "")
                     try:
                         namespace = {
                             "value": raw,
@@ -366,7 +366,7 @@ class os_env_mapping(models.Model):
                         safe_eval(record.conversion_script, namespace, mode="exec")
                     except (ValueError, TypeError) as e:
                         # Don't leak a secret value from raw value nor from exception text.
-                        secret = record.os_env_id.is_value_secret
+                        secret = record.variable_id.is_value_secret
                         raise ValidationError(
                             _(
                                 'Invalid value "%(value)s" for field "%(field)s" (type %(type)s): %(error)s',  # noqa E501
@@ -403,7 +403,7 @@ class os_env_mapping(models.Model):
                         )
 
                     # Flag apply as success
-                    super(os_env_mapping, record).write(
+                    super(variable_mapping, record).write(
                         {
                             "last_apply_success_date": now,
                             "last_apply_error_date": False,
@@ -413,7 +413,7 @@ class os_env_mapping(models.Model):
 
             except Exception as e:
                 # Flag apply as error
-                super(os_env_mapping, record).write(
+                super(variable_mapping, record).write(
                     {
                         "last_apply_error_date": now,
                         "last_apply_error_message": str(e),
@@ -421,12 +421,12 @@ class os_env_mapping(models.Model):
                 )
 
     def action_apply(self):
-        archived_parent_records = self.filtered_domain([("os_env_id.active", "=", False)])
+        archived_parent_records = self.filtered_domain([("variable_id.active", "=", False)])
         if archived_parent_records:
             raise ValidationError(
                 _(
                     'Cannot apply archived OS environment variable(s) "%s".',
-                    '", "'.join(archived_parent_records.mapped("os_env_id.display_name")),
+                    '", "'.join(archived_parent_records.mapped("variable_id.display_name")),
                 )
             )
         archived_records = self.filtered_domain([("active", "=", False)])

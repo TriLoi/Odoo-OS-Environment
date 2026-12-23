@@ -3,14 +3,14 @@
     <data>
       <record model="ir.ui.view" id="os_env.views_os_env_form">
           <field name="name">OS Environment Variable Form View</field>
-          <field name="model">os_env.os_env</field>
+          <field name="model">os_env.variable</field>
           <field name="priority">16</field>
           <field name="arch" type="xml">
               <form disable_autofocus="1">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="%(os_env.views_os_env_act_uses)d" type="action" class="oe_stat_button" icon="tune">
-                            <field name="os_env_mapping_count" widget="statinfo" string="Mappings"/>
+                            <field name="variable_mapping_count" widget="statinfo" string="Mappings"/>
                         </button>
                     </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
@@ -23,7 +23,7 @@
                     <notebook>
                         <page string="Active Mappings">
                           <group>
-                            <field name="os_env_mapping_ids" nolabel="1" context="{'hide_os_env_id': True, 'list_view_ref': 'os_env.views_os_env_mapping_list2'}" />
+                            <field name="variable_mapping_ids" nolabel="1" context="{'hide_variable_id': True, 'list_view_ref': 'os_env.views_variable_mapping_list2'}" />
                           </group>
                         </page>
                     </notebook>

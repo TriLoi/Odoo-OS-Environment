@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-        <record model="ir.ui.view" id="os_env.views_os_env_mapping_list">
+        <record model="ir.ui.view" id="os_env.views_variable_mapping_list">
             <field name="name">OS Environment Variable Mapping List View</field>
-            <field name="model">os_env.os_env_mapping</field>
+            <field name="model">os_env.variable_mapping</field>
             <field name="priority">16</field>
             <field name="arch" type="xml">
                 <list
@@ -11,7 +11,7 @@
                 >
                     <field name="sequence" widget="handle"/>
                     <field name="display_name"/>
-                    <field name="os_env_id" options="{'no_create': True}" column_invisible="context.get('hide_os_env_id')" optional="hide"/>
+                    <field name="variable_id" options="{'no_create': True}" column_invisible="context.get('hide_variable_id')" optional="hide"/>
                     <field name="res_model_id" optional="hide"/>
                     <field name="res_id" optional="hide"/>
                     <field name="field_id" optional="hide"/>
@@ -23,10 +23,10 @@
             </field>
         </record>
 
-        <record model="ir.ui.view" id="os_env.views_os_env_mapping_list2">
+        <record model="ir.ui.view" id="os_env.views_variable_mapping_list2">
             <field name="name">OS Environment Variable Mapping List View For OS Environment Variable Form View</field>
-            <field name="model">os_env.os_env_mapping</field>
-            <field name="inherit_id" ref="os_env.views_os_env_mapping_list"/>
+            <field name="model">os_env.variable_mapping</field>
+            <field name="inherit_id" ref="os_env.views_variable_mapping_list"/>
             <field name="mode">primary</field>
             <field name="priority">16</field>
             <field name="arch" type="xml">
@@ -34,7 +34,7 @@
                     <attribute name="delete">0</attribute>
                 </xpath>
                 <xpath expr="//list" position="inside">
-                    <button type="object" name="action_apply" string="Apply" class="btn-secondary" invisible="not os_env_active"/>
+                    <button type="object" name="action_apply" string="Apply" class="btn-secondary" invisible="not variable_active"/>
                     <button type="object" name="action_archive" icon="archive" help="Archive"/>
                 </xpath>
             </field>

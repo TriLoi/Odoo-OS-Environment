@@ -12,4 +12,4 @@ class ResConfigSettings(models.TransientModel):
     def set_values(self):
         super().set_values()
         if self.os_env_auto_discover:
-            self.env["os_env.os_env"].sudo()._discover_environment_variables()
+            self.env["os_env.variable"].sudo()._discover_environment_variables()
