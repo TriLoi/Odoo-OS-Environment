@@ -149,7 +149,7 @@ class os_env_mapping(models.Model):
     _name = "os_env.os_env_mapping"
     _description = "OS Environment Variable Mapping"
     _table = "os_env_mapping"
-    _order = "os_env_id, res_model_id, res_id, field_id"
+    _order = "sequence asc"
 
     _unique_mapping = models.Constraint(
         "UNIQUE(os_env_id, res_model_id, res_id, field_id)", "Mapping must be unique!"
@@ -203,6 +203,11 @@ class os_env_mapping(models.Model):
     active = fields.Boolean(
         string="Active",
         default=True,
+    )
+
+    sequence = fields.Integer(
+        string="Sequence",
+        default=1,
     )
 
     os_env_id = fields.Many2one(

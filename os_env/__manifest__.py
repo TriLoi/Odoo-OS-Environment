@@ -34,6 +34,7 @@ This module allows to define OS environment variables and their mappings in Odoo
         'wizards/os_env_mapping_reset_conversion_script.xml',
 
         'navigation/settings_technical_parameters_os_environment.xml',
+        'navigation/settings_technical_parameters_os_environment_mappings.xml',
     ],
 
     'demo': [
