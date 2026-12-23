@@ -26,7 +26,7 @@
                         <group string="Script">
                           <field name="conversion_script" widget="code" options="{'mode': 'python'}" nolabel="1" colspan="2"/>
                         </group>
-                        <group string="Application">
+                        <group string="Application" invisible="not id">
                           <field name="last_apply_success_date"/>
                           <field name="last_apply_error_date" invisible="not last_apply_error_date"/>
                           <field name="last_apply_error_message" invisible="not last_apply_error_date"/>
@@ -34,11 +34,6 @@
                       </page>
                     </notebook>
                 </sheet>
-                <footer>
-                    <button name="action_apply" type="object" string="Apply" invisible="not id" class="btn-primary"/>
-                    <button string="Save" special="save" class="btn-primary"/>
-                    <button string="Discard" special="cancel"/>
-                </footer>
               </form>
           </field>
       </record>

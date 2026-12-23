@@ -21,9 +21,9 @@
                       <field name="displayed_value"/>
                     </group>
                     <notebook>
-                        <page string="Mappings">
+                        <page string="Active Mappings">
                           <group>
-                            <field name="os_env_mapping_ids" nolabel="1" context="{'hide_os_env_id': True}"/>
+                            <field name="os_env_mapping_ids" nolabel="1" context="{'hide_os_env_id': True, 'list_view_ref': 'os_env.views_os_env_mapping_list2'}" />
                           </group>
                         </page>
                     </notebook>
