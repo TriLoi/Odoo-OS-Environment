@@ -1,7 +1,10 @@
+import logging
 import os
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 
 def get_initial_environ():
@@ -15,6 +18,10 @@ def get_initial_environ():
         with open("/proc/self/environ", "rb") as f:
             entries = f.read().split(b"\0")
     except OSError:
+        _logger.warning(
+            "/proc/self/environ is not readable: falling back to os.environ, "
+            "where TZ may already be overwritten by Odoo."
+        )
         return dict(os.environ)
     environ = {}
     for entry in entries:

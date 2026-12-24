@@ -149,7 +149,7 @@ class variable_mapping(models.Model):
     _name = "os_env.variable_mapping"
     _description = "OS Environment Variable Mapping"
     _table = "os_env_variable_mapping"
-    _order = "sequence asc"
+    _order = "sequence asc, id asc"
 
     _unique_mapping = models.Constraint(
         "UNIQUE(variable_id, res_model_id, res_id, field_id)", "Mapping must be unique!"
@@ -339,7 +339,16 @@ class variable_mapping(models.Model):
             try:
                 with self.env.cr.savepoint():
                     # Execute the conversion code
-                    raw = environ.get(record.variable_id.key, record.default_value or "")
+                    key = record.variable_id.key
+                    if key not in environ and not record.default_value:
+                        raise UserError(
+                            _(
+                                'Environment variable "%s" is not defined on the server '
+                                "and the mapping has no default value.",
+                                key,
+                            )
+                        )
+                    raw = environ.get(key, record.default_value)
                     try:
                         namespace = {
                             "value": raw,
