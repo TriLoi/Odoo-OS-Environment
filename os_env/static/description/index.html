@@ -240,9 +240,9 @@
   </div>
   <div class="row g-0 mx-n3 mt-3 pb-2">
     <div class="col-12 col-md-6 px-3">
-      <div class="h2 text-center fw-bolder text-primary mt-md-4 mb-2">Mapping on record</div>
+      <div class="h2 text-center fw-bolder text-primary mt-4 mb-2">Mapping on record</div>
       <p class="text-center small text-body lh-base mb-3">
-    Target one field of one record. The value is converted and written straight into that field, which is perfect for a per-server setting such as an API endpoint.
+    Target one field of one record. The value is converted and written straight into it: perfect for a per-server setting, like an API endpoint.
   </p>
       <div class="mb-4 d-flex flex-column border bg-light rounded-3 p-4 mx-auto"
         style="width:300px; height:380px">
@@ -271,7 +271,7 @@
     <div class="col-12 col-md-6 px-3 border-start">
       <div class="h2 text-center fw-bolder text-primary mt-4 mb-2">Mapping on model</div>
       <p class="text-center small text-body lh-base mb-3">
-    Target a whole model. The script runs an action on it, which is ideal to trigger a server's specific synchronisation or job when the server starts.
+    Target a whole model. The script runs an action on it, ideal to start a synchronisation or a job each time the server starts.
   </p>
       <div class="mb-4 d-flex flex-column justify-content-center border bg-light rounded-3 p-4 mx-auto"
         style="width:300px; height:380px">
@@ -317,8 +317,20 @@
         <code>TZ</code> to <code>UTC</code> at startup, so the module reads the initial value instead: <code>TZ</code> keeps the server's timezone.
       </li>
       <li>
+        Mappings are applied in sequence order, the lowest sequence first. Mappings with the same sequence run by creation order.
+      </li>
+      <li>
+        Environment values are read when the server starts. After changing a variable on the server, restart Odoo before applying again.
+      </li>
+      <li>
+        If a variable is not defined on the server and its mapping has no default value, the mapping fails and an error is shown. Nothing is written to the field.
+      </li>
+      <li>
+        Outside Linux, the module falls back to the process environment, where Odoo may already have overwritten <code>TZ</code>. A warning is logged in that case.
+      </li>
+      <li>
         Conversion scripts run in Odoo's sandbox (<code>safe_eval</code>).
-        Only administrators can edit conversion scripts.
+        Variables and mappings are visible and editable by system administrators only, and only they can edit conversion scripts.
       </li>
     </ul>
   </div>
