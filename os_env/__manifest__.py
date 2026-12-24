@@ -10,11 +10,11 @@ This module allows to define OS environment variables and their mappings in Odoo
 
     'author': "Tri-Loi CAO",
     'maintainer': "Tri-Loi CAO",
-    'website': "https://github.com/TriLoi",
+    'website': "https://github.com/TriLoi/Odoo-OS-Environment",
     'license': 'AGPL-3',
 
     'category': 'Technical',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
 
     'depends': ['base', 'base_setup'],
 
